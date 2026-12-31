@@ -3,13 +3,16 @@
   "config": {
     "step": {
       "user": {
-        "title": "1 of 3 · Choose the TV app",
+        "title": "1 of 3 · Choose a platform",
         "menu_options": {
           "android": "Android TV · TV Notify",
           "tizen": "Samsung · Tizen Notifier",
-          "legacy": "Android TV · HA Video Toast TV (existing app)"
+          "legacy": "Android TV · HA Video Toast TV (existing app)",
+          "matter": "Matter · Messages",
+          "webostv": "LG webOS TV",
+          "apple_tv": "Apple TV · HA2ATV"
         },
-        "description": "Set up one receiver per TV. You can install the TV app later."
+        "description": "Add one receiver for each destination. Matter, LG webOS and Apple TV use endpoints already set up in Home Assistant."
       },
       "android": {
         "title": "2 of 3 · Connect Android TV",
@@ -74,6 +77,67 @@
           "save": "Save",
           "edit": "Edit details"
         }
+      },
+      "matter": {
+        "title": "2 of 3 · Matter · Messages",
+        "description": "Choose the Messages entity of a Matter display. Title and body share a 256-byte UTF-8 limit. The device controls the appearance.",
+        "data": {
+          "name": "Display name",
+          "receiver": "Receiver ID, e.g. living_room",
+          "destination": "Notification entity",
+          "player": "Media player for standby detection"
+        }
+      },
+      "review_matter": {
+        "title": "3 of 3 · Matter · Messages",
+        "description": "The display receives the title and body as one message.\n\n**Destination**  `{destination}`\n\n**Receiver ID**  `{receiver}`\n\n**Media Player**  `{player}`",
+        "menu_options": {
+          "save": "Save",
+          "edit": "Edit details"
+        }
+      },
+      "webostv": {
+        "title": "2 of 3 · LG webOS TV",
+        "description": "Choose a player from LG webOS TV. TV Notify uses its paired notification action and checks for standby before sending.",
+        "data": {
+          "name": "Display name",
+          "receiver": "Receiver ID, e.g. living_room",
+          "destination": "LG TV"
+        }
+      },
+      "review_webostv": {
+        "title": "3 of 3 · LG webOS TV",
+        "description": "webOS displays text and controls the duration. The selected player is also used to detect standby.\n\n**Destination**  `{destination}`\n\n**Receiver ID**  `{receiver}`",
+        "menu_options": {
+          "save": "Save",
+          "edit": "Edit details"
+        }
+      },
+      "apple_tv": {
+        "title": "2 of 3 · Apple TV · HA2ATV",
+        "description": "With Home Assistant 2026.12 or later, select a HA2ATV Notifications doorbell paired with Apple Home. The shared doorbell may reach every Apple TV. Snapshots require a dedicated doorbell per device. Check notifications on iPhone, iPad and Mac too.",
+        "data": {
+          "name": "Display name",
+          "receiver": "Receiver ID, e.g. living_room",
+          "destination": "Notification entity",
+          "player": "Media player for standby detection"
+        }
+      },
+      "review_apple_tv": {
+        "title": "3 of 3 · Apple TV · HA2ATV",
+        "description": "Check which TV displays notifications for this doorbell in Apple Home.\n\n**Destination**  `{destination}`\n\n**Receiver ID**  `{receiver}`\n\n**Media Player**  `{player}`",
+        "menu_options": {
+          "save": "Save",
+          "edit": "Edit details"
+        }
+      },
+      "review_shared": {
+        "title": "3 of 3 · Shared doorbell",
+        "description": "**This doorbell may show text on all associated Apple TVs.** An optional media player only checks standby. It does not restrict delivery. Select a dedicated doorbell to target one TV.\n\n**Destination**  `{destination}`\n\n**Receiver ID**  `{receiver}`\n\n**Media Player**  `{player}`",
+        "menu_options": {
+          "save": "Save",
+          "edit": "Edit details"
+        }
       }
     },
     "error": {
@@ -83,23 +147,29 @@
       "identifier": "Use 1–48 lowercase letters, digits, hyphens or underscores. Start with a letter or digit.",
       "needs_player": "Select the TV to allow launching.",
       "host": "Enter a private IPv4 address.",
-      "required": "Enter a name."
+      "required": "Enter a name.",
+      "invalid_target": "Choose a compatible destination."
     },
     "abort": {
-      "already_configured": "This receiver or address is already in use.",
-      "reconfigure_successful": "Updated TV."
+      "already_configured": "This ID, address or destination is already configured.",
+      "reconfigure_successful": "Updated TV.",
+      "no_matter": "No Matter notification entity found. Home Assistant 2027.1 or later and a display with the Messages cluster, PresentMessagesRequest and an enabled notify entity are required.",
+      "no_webostv": "No LG player found. Set up LG webOS TV and enable its media player first.",
+      "no_apple_tv": "No HA2ATV notification entity found. Set up HA2ATV Notifications and HomeKit Bridge on Home Assistant 2026.12 or later. The Apple TV integration alone does not provide notifications.",
+      "target_changed": "The destination has changed. Please select it again."
     }
   },
   "services": {
     "send": {
       "name": "Send overlay",
-      "description": "Show text, a snapshot or MJPEG stream.",
+      "description": "Send text to all supported platforms. Picture and display options depend on the target.",
       "fields": {
         "title": {
           "name": "Title"
         },
         "message": {
-          "name": "Message"
+          "name": "Message",
+          "description": "For text messages only."
         },
         "camera": {
           "name": "Camera"
@@ -108,29 +178,34 @@
           "name": "Content"
         },
         "position": {
-          "name": "Position"
+          "name": "Position",
+          "description": "Samsung and Android TV only."
         },
         "slot": {
-          "name": "Slot"
+          "name": "Slot",
+          "description": "Samsung and Android TV only."
         },
         "confirm": {
-          "name": "Wait for OK or Back (text only)"
+          "name": "Wait for OK or Back (text only)",
+          "description": "Samsung and Android TV only."
         },
         "duration": {
-          "name": "Duration"
+          "name": "Duration",
+          "description": "Samsung and Android TV only."
         },
         "level": {
-          "name": "Accent"
+          "name": "Accent",
+          "description": "Samsung and Android TV only."
         },
         "skip_offline": {
           "name": "Skip offline TVs",
-          "description": "Skip players that are off or unknown and disconnected Android receivers. Transport errors are still reported."
+          "description": "Skip off, unknown or unavailable targets. Delivery errors are still reported."
         }
       }
     },
     "dismiss": {
       "name": "Dismiss overlay",
-      "description": "Close the overlay in a specific slot.",
+      "description": "Close a message with this ID on Samsung and Android TV.",
       "fields": {
         "slot": {
           "name": "Slot"
@@ -139,7 +214,7 @@
     },
     "check": {
       "name": "Check receiver",
-      "description": "Check power and connectivity without starting an app or displaying a message. The legacy receiver cannot confirm connectivity."
+      "description": "Check without sending. For Matter, LG and Apple TV only availability in Home Assistant is checked."
     }
   },
   "exceptions": {
@@ -166,6 +241,18 @@
     },
     "off": {
       "message": "The TV is off."
+    },
+    "unsupported": {
+      "message": "This destination does not support the requested operation. Check the available options in the designer."
+    },
+    "too_long": {
+      "message": "This Matter message exceeds 256 UTF-8 bytes including the title and line break."
+    },
+    "missing_target": {
+      "message": "The linked entity or notification action is unavailable."
+    },
+    "no_access": {
+      "message": "You do not have the required permission for this entity."
     }
   }
 }

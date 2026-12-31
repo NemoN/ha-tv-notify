@@ -4,9 +4,11 @@ from ipaddress import IPv4Address, IPv4Network
 
 import probatio as vol
 from homeassistant.config_entries import ConfigFlow
+from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.selector import EntitySelector, TextSelector
 
+from . import destinations as dest
 from .protocol import DOMAIN, IDENT
 from .tizen import Tizen, TVError
 
@@ -20,7 +22,7 @@ class TVNotifyFlow(ConfigFlow, domain=DOMAIN):
 
     async def async_step_user(self, user_input=None):
         return self.async_show_menu(
-            step_id="user", menu_options=["tizen", "android", "legacy"]
+            step_id="user", menu_options=["tizen", "android", *dest.ENDPOINTS, "legacy"]
         )
 
     async def async_step_reconfigure(self, user_input=None):
@@ -35,6 +37,23 @@ class TVNotifyFlow(ConfigFlow, domain=DOMAIN):
         }
         return await self._form(
             "android", user_input, {vol.Required("receiver_user"): vol.In(users)}
+        )
+
+    async def async_step_matter(self, user_input=None):
+        return await self._linked("matter", user_input)
+
+    async def async_step_webostv(self, user_input=None):
+        return await self._linked("webostv", user_input)
+
+    async def async_step_apple_tv(self, user_input=None):
+        return await self._linked("apple_tv", user_input)
+
+    async def _linked(self, platform, data):
+        options = dest.choices(self.hass, platform)
+        if not options:
+            return self.async_abort(reason="no_" + platform)
+        return await self._form(
+            platform, data, {vol.Required("destination"): vol.In(options)}
         )
 
     async def async_step_legacy(self, user_input=None):
@@ -69,6 +88,14 @@ class TVNotifyFlow(ConfigFlow, domain=DOMAIN):
                 errors["name"] = "required"
             elif data.get("start_script") and not data.get("player"):
                 errors["player"] = "needs_player"
+            elif platform in dest.ENDPOINTS:
+                entry = er.async_get(self.hass).async_get(data["destination"])
+                if not dest.matches(entry, platform):
+                    errors["destination"] = "invalid_target"
+                else:
+                    data["destination_id"] = entry.id
+                    if platform == "apple_tv":
+                        data["apple_tv_id"] = entry.config_subentry_id
             elif platform == "tizen":
                 try:
                     host = IPv4Address(data.get("host", ""))
@@ -94,12 +121,13 @@ class TVNotifyFlow(ConfigFlow, domain=DOMAIN):
             if defer_check:
                 data["defer_check"] = True
 
+        if platform != "webostv":
+            fields[vol.Optional("player")] = EntitySelector({"domain": "media_player"})
         schema = vol.Schema(
             {
                 vol.Required("name"): str,
                 vol.Required("receiver"): str,
                 **fields,
-                vol.Optional("player"): EntitySelector({"domain": "media_player"}),
             }
         )
         values = (
@@ -107,6 +135,8 @@ class TVNotifyFlow(ConfigFlow, domain=DOMAIN):
             if data is not None
             else (self.draft or (self.old.data if self.old else {}))
         )
+        if values.get("destination_id") and (linked := dest.resolve(self.hass, values)):
+            values = {**values, "destination": linked.entity_id}
         return self.async_show_form(
             step_id=platform,
             errors=errors,
@@ -121,11 +151,18 @@ class TVNotifyFlow(ConfigFlow, domain=DOMAIN):
         key = data["receiver"]
         defer_check = self.deferred
         review = "review_offline" if defer_check else "review_" + platform
+        if platform == "apple_tv" and not data.get("apple_tv_id"):
+            review = "review_shared"
         return self.async_show_menu(
             step_id=review,
             menu_options=["save", "edit"],
             description_placeholders={
                 "receiver": key,
+                **(
+                    {"destination": data["destination"]}
+                    if platform in dest.ENDPOINTS
+                    else {}
+                ),
                 "player": data.get("player", "–"),
                 **({"host": data["host"]} if platform == "tizen" else {}),
             },
@@ -135,6 +172,10 @@ class TVNotifyFlow(ConfigFlow, domain=DOMAIN):
     async_step_review_offline = _review
     async_step_review_android = _review
     async_step_review_legacy = _review
+    async_step_review_matter = _review
+    async_step_review_webostv = _review
+    async_step_review_apple_tv = _review
+    async_step_review_shared = _review
 
     async def async_step_edit(self, user_input=None):
         """Show the previous choices again. Never refill a secret."""
@@ -148,9 +189,20 @@ class TVNotifyFlow(ConfigFlow, domain=DOMAIN):
         """Check name and host conflicts at commit time, including concurrent flows."""
         data = self.draft
         key = data["receiver"]
+        if "destination_id" in data:
+            if (
+                not (linked := dest.resolve(self.hass, data))
+                or linked.entity_id != data["destination"]
+            ):
+                return self.async_abort(reason="target_changed")
+            data.pop("destination")
         for other in self._async_current_entries():
             if other != self.old and (
                 other.unique_id == key
+                or (
+                    "destination_id" in data
+                    and other.data.get("destination_id") == data["destination_id"]
+                )
                 or (
                     data["platform"] == "tizen"
                     and other.data.get("host") == data["host"]

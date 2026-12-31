@@ -1,14 +1,17 @@
-"""All three transports share the same Home Assistant notification entity."""
+"""All supported TV platforms share the same Home Assistant notification entity."""
 
 import asyncio
 from urllib.parse import urlencode
 
-from homeassistant.auth.permissions.const import POLICY_READ
+from homeassistant.auth.permissions.const import POLICY_CONTROL, POLICY_READ
 from homeassistant.components.notify import NotifyEntity, NotifyEntityFeature
+from homeassistant.const import EVENT_SERVICE_REGISTERED, EVENT_SERVICE_REMOVED
+from homeassistant.core import callback
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.network import NoURLAvailableError, get_url
 
+from . import destinations as dest
 from .protocol import DOMAIN, Notice, close_event
 from .tizen import Tizen, TVError
 
@@ -31,6 +34,7 @@ class Receiver(NotifyEntity):
         self.cfg = entry.data
         self.key = self.cfg["receiver"]
         self.platform_name = self.cfg["platform"]
+        self.linked = self.platform_name in dest.ENDPOINTS
         self.lock = asyncio.Lock()
         self.status = "idle"
 
@@ -38,6 +42,16 @@ class Receiver(NotifyEntity):
         await super().async_added_to_hass()
         self.hass.data[DOMAIN]["receivers"][self.key] = self
         self.active = True
+        if self.platform_name == "apple_tv":
+            for event in (EVENT_SERVICE_REGISTERED, EVENT_SERVICE_REMOVED):
+                self.async_on_remove(
+                    self.hass.bus.async_listen(event, self._service_changed)
+                )
+
+    @callback
+    def _service_changed(self, event):
+        if event.data.get("domain") == dest.HA2ATV and self.active:
+            self.async_write_ha_state()
 
     async def async_will_remove_from_hass(self):
         self.active = False
@@ -47,13 +61,20 @@ class Receiver(NotifyEntity):
         self.hass.data[DOMAIN]["receivers"].pop(self.key, None)
         await super().async_will_remove_from_hass()
 
+    def _player(self):
+        if self.platform_name == "webostv":
+            entry = dest.resolve(self.hass, self.cfg)
+            return entry.entity_id if entry else None
+        return self.cfg.get("player")
+
     @property
     def extra_state_attributes(self):
         return {
             "tv_notify": self.platform_name,
             "receiver": self.key,
             "delivery": self.status,
-            "player": self.cfg.get("player"),
+            "player": self._player(),
+            "capabilities": dest.capabilities(self.hass, self.cfg),
             "connected": bool(self.listener)
             if self.platform_name == "android"
             else None,
@@ -64,7 +85,7 @@ class Receiver(NotifyEntity):
 
     async def async_tv_send(self, **data):
         result = await self._send(**data)
-        if result["status"] in ("sent", "event", "accepted", "warning"):
+        if result["status"] in ("sent", "event", "accepted", "warning", "forwarded"):
             self._async_record_notification()
         return result
 
@@ -79,7 +100,14 @@ class Receiver(NotifyEntity):
         return await self._dispatch(slot, None, True)
 
     async def _blocked(self, context):
-        if player := self.cfg.get("player"):
+        if self.linked:
+            entry = dest.resolve(self.hass, self.cfg)
+            if not entry:
+                return "missing_target"
+            await self._check_access(entry.entity_id, context, POLICY_CONTROL)
+            if not dest.ready(self.hass, self.cfg, entry):
+                return "missing_target"
+        if player := self._player():
             await self._check_access(player, context)
             state = self.hass.states.get(player)
             if not state or state.state in ("unknown", "unavailable"):
@@ -98,6 +126,8 @@ class Receiver(NotifyEntity):
                 raise HomeAssistantError("Der Empfänger wird neu geladen.")
             if blocked := await self._blocked(context):
                 return {"status": blocked}
+            if self.linked:
+                return {"status": "configured"}
             if self.platform_name == "legacy":
                 return {"status": "unverified"}
             if self.platform_name == "tizen":
@@ -109,17 +139,21 @@ class Receiver(NotifyEntity):
                     return {"status": blocked}
             return {"status": "ready"}
 
-    async def _check_access(self, entity_id, context):
+    async def _check_access(self, entity_id, context, policy=POLICY_READ):
         if context and context.user_id:
             user = await self.hass.auth.async_get_user(context.user_id)
-            if not user or not user.permissions.check_entity(entity_id, POLICY_READ):
-                raise ServiceValidationError("Keine Leseberechtigung für diese Entität")
+            if not user or not user.permissions.check_entity(entity_id, policy):
+                raise ServiceValidationError(
+                    translation_domain=DOMAIN, translation_key="no_access"
+                )
 
     async def _dispatch(self, slot, notice, skip_offline):
         context = self._context
         async with self.lock:
             if not self.active:
                 raise HomeAssistantError("Der Empfänger wird neu geladen.")
+            if self.linked:
+                dest.validate(self.hass, self.cfg, notice)
             if blocked := await self._blocked(context):
                 self.status = blocked
                 self.async_write_ha_state()
@@ -134,7 +168,14 @@ class Receiver(NotifyEntity):
                 if not camera or camera.state in ("unavailable", "unknown"):
                     raise ServiceValidationError("Kamera nicht verfügbar")
             try:
-                if self.platform_name == "tizen":
+                if self.linked:
+                    try:
+                        await dest.forward(self.hass, self.cfg, notice, context)
+                    except HomeAssistantError:
+                        self.status = "rejected"
+                        raise
+                    self.status = "forwarded"
+                elif self.platform_name == "tizen":
                     self.status = await self._tizen(notice, slot, context)
                 else:
                     payload = (

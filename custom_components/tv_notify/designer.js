@@ -65,6 +65,17 @@
     ],
     ["edit", "Eigener Text", { title: "", message: "" }],
   ];
+  const platforms = {
+    android: "Android TV",
+    legacy: "Android · Ereignis",
+    tizen: "Samsung · Tizen",
+    matter: "Matter",
+    webostv: "LG webOS",
+    apple_tv: "Apple TV",
+  };
+  const full = { kinds: ["text", "snapshot", "live"], layout: true };
+  const textOnly = { kinds: ["text"], layout: false };
+  const content = { text: "Text", snapshot: "Standbild", live: "Livebild" };
   const defaults = {
     kind: "text",
     duration: 8,
@@ -132,8 +143,13 @@ details{border-top:1px solid var(--border);padding-top:14px}summary{cursor:point
 .screen{position:relative;overflow:hidden;border:5px solid #17282f;border-radius:12px;aspect-ratio:16/9;container-type:inline-size;margin:14px 0 9px;background:#192934}.art{width:100%;height:100%;display:block}
 .caption{justify-content:space-between;font-size:12px;color:var(--muted)}.chip{color:var(--green);font-weight:600}.box{position:absolute;background:#101d2af5;border-radius:1cqw;color:#fff;box-shadow:0 3px 14px #0002;width:37%;font-size:1.64cqw;padding:1.25cqw;overflow:hidden}.box b,.box span{display:-webkit-box;overflow:hidden;-webkit-box-orient:vertical;word-break:break-word}.box b{font-size:2cqw;line-height:1.35;-webkit-line-clamp:1}.box span{white-space:pre-line;-webkit-line-clamp:2;margin-top:.4cqw}.progress{height:.34cqw;background:var(--accent);margin-top:1cqw}.box b{color:var(--accent)}.box em{font-size:1.4cqw;display:block;font-style:normal;text-align:center;color:#e3edf8;margin-top:.7cqw}.cam{margin-top:1cqw;display:grid;place-items:center;aspect-ratio:16/9;background:#253846;color:#bad7d4}
 .dest>.bar{flex-wrap:wrap}.dest .bar h2{flex:1}.scenario{display:flex;align-items:center;color:var(--muted);gap:10px;font-size:13px;margin:9px 0}.scenario select{width:auto;min-width:0;flex:1;margin:0;padding:5px 10px;height:36px;font-size:14px}.target[data-paused] small{color:#7b5018}
-.dest{margin-top:20px;border-top:1px solid var(--border);padding-top:18px}.targets{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(185px,100%),1fr));gap:10px;margin:12px 0 16px}.target{border:1px solid var(--border);border-radius:11px;padding:12px;display:flex;align-items:center;gap:10px;cursor:pointer;overflow-wrap:anywhere;line-height:1.4}.target small{font-weight:400;display:block;font-size:12px}.target input{width:17px;height:17px;flex-shrink:0;margin:0}
+.dest{margin-top:20px;border-top:1px solid var(--border);padding-top:18px}.targets{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(174px,100%),1fr));gap:10px;margin:12px 0 16px}.target{border:1px solid var(--border);border-radius:11px;padding:12px;display:flex;align-items:center;gap:10px;cursor:pointer;overflow-wrap:anywhere;line-height:1.4}.target small{font-weight:400;display:block;font-size:12px}.target input{width:17px;height:17px;flex-shrink:0;margin:0}
 .actions{flex-wrap:wrap}.primary{background:var(--green);color:white;border-color:var(--green);flex:1}.primary:hover{color:white;background:#07554e}.bar{justify-content:space-between}.bar button{min-height:26px;padding:2px}.results{margin-top:10px;font-size:13px;white-space:pre-line;color:var(--green)}.results.error{color:#ab3037}pre{padding:14px;background:#172b32;color:#e3f7ef;border-radius:10px;white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.65 ui-monospace,monospace}
+.compat{font-size:13px;line-height:1.55;color:var(--muted);white-space:pre-line;overflow-wrap:anywhere;margin:-3px 0 15px}
+.compat.caution{color:#754214;border-left:3px solid #d59b48;padding-left:10px}
+#bytes{font-variant-numeric:tabular-nums;margin-top:-9px}#bytes.over{color:#ab3037}
+.target small:last-child{font-size:11.5px;margin-top:3px}.target[data-excluded]{background:#fff8ec;border-color:#e5b772;color:#754214}
+.caption{flex-wrap:wrap;gap:4px}
 @media(max-width:900px){main{padding:20px 16px}.columns{grid-template-columns:1fr;gap:16px}.panel{padding:18px}header{margin-bottom:18px}.modes button{font-size:13px}nav{gap:6px}nav button{font-size:13px;padding:7px 10px}.row{gap:14px}.swatches{gap:8px}.swatches button{width:23px;height:23px}header b{font-size:20px}.actions{gap:6px}.actions button{padding:10px}.demo{font-size:12px}main{max-width:690px}}
 @media(max-width:420px){main{padding:16px 10px}.panel{padding:14px}.modes button{gap:4px}.targets{grid-template-columns:1fr}.actions .primary{flex-basis:100%}.actions button:not(.primary){flex:1}.logo{width:36px;height:36px}.row{flex-wrap:wrap}.row>*{min-width:130px}}
 `;
@@ -178,8 +194,9 @@ details{border-top:1px solid var(--border);padding-top:14px}summary{cursor:point
             .join("")}</div>
           <label>Titel<input id="title" maxlength="60" placeholder="Was möchtest du anzeigen?" required></label>
           <label id="bodyLabel">Nachricht<textarea id="message" rows="2" maxlength="180" placeholder="Optionaler Text"></textarea></label>
+          <small id="bytes" hidden></small>
           <label id="camLabel">Kamera<select id="camera"></select></label>
-          <div class="row">
+          <div class="row" id="layout">
             <label>Position<select id="position"><option value="top-right">Oben rechts</option><option value="top-left">Oben links</option><option value="bottom-right">Unten rechts</option><option value="bottom-left">Unten links</option></select></label>
             <div><div class="label">Akzent</div><div class="swatches">${Object.entries(
               palette,
@@ -192,8 +209,8 @@ details{border-top:1px solid var(--border);padding-top:14px}summary{cursor:point
           </div>
           <label id="durationLabel"><div class="bar">Anzeigedauer<output for="duration"></output></div><input id="duration" type="range" min="1" max="120" step="1"></label>
           <label class="switch"><input id="confirm" type="checkbox">Mit OK oder Zurück bestätigen</label>
-          <details><summary>Kennung &amp; Vorlagen</summary><label>Kennung<input id="slot" required maxlength="48" pattern="[a-z0-9][a-z0-9_\\-]{0,47}"></label>
-          <small>Meldungen mit derselben Kennung ersetzen sich auf dem gewählten TV.</small>
+          <details><summary>Kennung &amp; Vorlagen</summary><div id="slotFields"><label>Kennung<input id="slot" required maxlength="48" pattern="[a-z0-9][a-z0-9_\\-]{0,47}"></label>
+          <small>Meldungen mit derselben Kennung ersetzen sich auf dem gewählten TV.</small></div>
           <label>Eigene Vorlage<select id="saved"><option value="">Vorlage auswählen</option></select></label><div class="bar"><small>Nur in diesem Browser gespeichert.</small><button class="link" type="button" id="delete">Löschen</button></div>
           </details>
         </form>
@@ -203,8 +220,9 @@ details{border-top:1px solid var(--border);padding-top:14px}summary{cursor:point
           <div class="caption"><span>Beispielansicht · 16∶9</span><span class="chip"></span></div>
           <div class="dest">
             <div class="bar"><h2>Fernseher</h2><button class="link" id="check" title="Verbindung ohne Meldung oder App-Start prüfen">Status prüfen</button><button class="link" id="selectAll">Alle wählen</button></div>
-            ${this.demo ? '<label class="scenario">Simulation<select id="scenario"><option value="both">Beide an</option><option value="off">Beide aus</option><option value="wohnzimmer">Nur Wohnzimmer an</option><option value="schlafzimmer">Nur Schlafzimmer an</option></select></label>' : ""}
+            ${this.demo ? '<label class="scenario">Simulation<select id="scenario"><option value="all">Alle an</option><option value="off">Alle aus</option><option value="wohnzimmer">Nur Wohnzimmer an</option><option value="schlafzimmer">Nur Schlafzimmer an</option></select></label>' : ""}
             <div class="targets"></div>
+            <div class="compat" role="status" hidden></div>
             <div class="actions">
               <button class="primary" id="send">${icon("send")}${this.demo ? "Simulieren" : "Senden"}</button>
               <button id="dismiss" title="Aktuelle Kennung auf den gewählten Fernsehern schließen">${icon("close", 16)} Schließen</button>
@@ -310,7 +328,15 @@ details{border-top:1px solid var(--border);padding-top:14px}summary{cursor:point
       }
       const scenario = this.$("#scenario")?.value;
       const power = (room) =>
-        scenario === "both" || scenario === room ? "on" : "off";
+        scenario === "all" || scenario === room ? "on" : "off";
+      const demoDevice = (room, platform, capabilities) => ({
+        attributes: {
+          friendly_name: room,
+          tv_notify: platform,
+          capabilities,
+          player: "media_player." + platform,
+        },
+      });
       const states = this.demo
         ? {
             "notify.wohnzimmer": {
@@ -336,6 +362,21 @@ details{border-top:1px solid var(--border);padding-top:14px}summary{cursor:point
               state: power("schlafzimmer"),
               attributes: {},
             },
+            "notify.kueche": demoDevice("Küche", "matter", {
+              ...textOnly,
+              max_bytes: 256,
+            }),
+            "notify.studio": demoDevice("Studio", "webostv", textOnly),
+            "notify.kino": demoDevice("Heimkino", "apple_tv", {
+              ...textOnly,
+              kinds: ["text", "snapshot"],
+            }),
+            "media_player.matter": { state: power("matter"), attributes: {} },
+            "media_player.webostv": { state: power("webostv"), attributes: {} },
+            "media_player.apple_tv": {
+              state: power("apple_tv"),
+              attributes: {},
+            },
             "camera.haustuer": { attributes: { friendly_name: "Haustür" } },
             "camera.garten": { attributes: { friendly_name: "Garten" } },
           }
@@ -344,16 +385,17 @@ details{border-top:1px solid var(--border);padding-top:14px}summary{cursor:point
         cams = [];
       for (const [id, state] of Object.entries(states)) {
         const a = state.attributes;
-        if (
-          id.startsWith("notify.") &&
-          ["android", "tizen", "legacy"].includes(a.tv_notify)
-        )
+        if (id.startsWith("notify.") && Object.hasOwn(platforms, a.tv_notify))
           tvs.push([
             id,
             a.friendly_name || id,
             a.tv_notify,
             a.connected,
             a.player ? states[a.player]?.state || "unknown" : null,
+            a.capabilities ||
+              (["tizen", "android", "legacy"].includes(a.tv_notify)
+                ? full
+                : textOnly),
           ]);
         if (id.startsWith("camera.")) cams.push([id, a.friendly_name || id]);
       }
@@ -363,7 +405,7 @@ details{border-top:1px solid var(--border);padding-top:14px}summary{cursor:point
       const container = this.$(".targets");
       container.replaceChildren();
       this.devices = new Map();
-      tvs.forEach(([id, name, platform, connected, status], i) => {
+      tvs.forEach(([id, name, platform, connected, status, caps], i) => {
         const label = document.createElement("label");
         label.className = "target";
         const choice = document.createElement("input");
@@ -387,19 +429,17 @@ details{border-top:1px solid var(--border);padding-top:14px}summary{cursor:point
               : status
                 ? "eingeschaltet"
                 : "ohne TV-Status";
-        const model =
-          platform === "android"
-            ? "Android TV"
-            : platform === "legacy"
-              ? "Android · Ereignis"
-              : "Samsung · Tizen";
-        sub.textContent = model + " · " + detail;
+        sub.textContent = platforms[platform] + " · " + detail;
+        const support = document.createElement("small");
+        support.textContent =
+          caps.kinds.map((k) => content[k]).join(" · ") +
+          (caps.shared ? " · gemeinsame Türklingel" : "");
         label.toggleAttribute(
           "data-paused",
           off || unknown || (platform === "android" && !connected),
         );
-        this.devices.set(id, { name, off });
-        text.append(sub);
+        this.devices.set(id, { name, off, caps, label });
+        text.append(sub, support);
         label.append(choice, text);
         container.append(label);
       });
@@ -450,9 +490,88 @@ details{border-top:1px solid var(--border);padding-top:14px}summary{cursor:point
       } else d.camera = val("camera");
       return d;
     }
-    valid(d, close = false) {
+    routing(d) {
+      const ids = this.targets(),
+        send = [],
+        dismiss = [],
+        excluded = [],
+        notices = [];
+      let bytes = null,
+        max = null,
+        shared = false,
+        native = false;
+      for (const id of ids) {
+        const { caps, name } = this.devices.get(id);
+        if (caps.layout) dismiss.push(id);
+        if (!caps.kinds.includes(d.kind) || (d.confirm && !caps.layout)) {
+          excluded.push(name);
+          continue;
+        }
+        if (caps.max_bytes) {
+          max = caps.max_bytes;
+          const text = !d.message
+            ? d.title
+            : d.title === "Home Assistant"
+              ? d.message
+              : d.title + "\n" + d.message;
+          bytes = new TextEncoder().encode(text).length;
+          if (bytes > max) {
+            excluded.push(name);
+            continue;
+          }
+        }
+        if (caps.shared) shared = true;
+        if (!caps.layout) native = true;
+        send.push(id);
+      }
+      const layout = !ids.length || !!dismiss.length;
+      if (excluded.length) {
+        const reason = d.confirm
+          ? "Keine Bestätigung"
+          : d.kind === "text"
+            ? "Text zu lang"
+            : "Kein " + content[d.kind];
+        notices.push(reason + " · " + excluded.join(", ") + " übersprungen");
+      }
+      if (bytes !== null && bytes > max)
+        notices.push(
+          "Für Matter den Text kürzen. Die Nachricht wird nicht abgeschnitten.",
+        );
+      if (shared)
+        notices.push(
+          "Die gemeinsame Türklingel kann alle verbundenen Apple TVs erreichen.",
+        );
+      if (native)
+        notices.push(
+          layout
+            ? "Position, Akzent, Dauer und Schließen gelten nur für Samsung und Android TV."
+            : "Die Plattform bestimmt Aussehen und Anzeigedauer.",
+        );
+      return {
+        ids,
+        send,
+        dismiss,
+        layout,
+        bytes,
+        max,
+        excluded,
+        shared,
+        notices,
+      };
+    }
+    payload(d, layout) {
+      if (layout) return d;
+      const { kind, title, skip_offline } = d;
+      return {
+        kind,
+        title,
+        skip_offline,
+        ...(kind === "text" ? { message: d.message } : { camera: d.camera }),
+      };
+    }
+    valid(d, close = false, layout = true) {
       return (
-        /^[a-z0-9][a-z0-9_-]{0,47}$/.test(d.slot) &&
+        (!layout || /^[a-z0-9][a-z0-9_-]{0,47}$/.test(d.slot)) &&
         (close || !!(d.title && (d.kind === "text" || d.camera)))
       );
     }
@@ -466,21 +585,60 @@ details{border-top:1px solid var(--border);padding-top:14px}summary{cursor:point
         this.all("[data-" + key + "]").forEach((el) =>
           el.setAttribute("aria-pressed", String(el.dataset[key] === d[key])),
         );
-      this.$("#bodyLabel").hidden = this.$(".switch").hidden = cam;
+      const {
+        ids,
+        send,
+        dismiss,
+        layout,
+        bytes,
+        max,
+        excluded,
+        shared,
+        notices,
+      } = this.routing(d);
+      this.all("[data-kind]").forEach((el) => {
+        el.disabled =
+          !!ids.length &&
+          !ids.some((id) =>
+            this.devices.get(id).caps.kinds.includes(el.dataset.kind),
+          );
+      });
+      this.devices?.forEach(({ label }, id) =>
+        label.toggleAttribute(
+          "data-excluded",
+          ids.includes(id) && !send.includes(id),
+        ),
+      );
+      const info = this.$(".compat");
+      info.hidden = !notices.length;
+      info.classList.toggle("caution", !!excluded.length || shared);
+      info.textContent = notices.join("\n");
+      const counter = this.$("#bytes");
+      counter.hidden = bytes === null;
+      counter.classList.toggle("over", bytes > max);
+      counter.textContent =
+        bytes === null
+          ? ""
+          : "Matter · " + bytes + " / " + max + " UTF-8-Bytes mit Titel";
+      this.$("#bodyLabel").hidden = cam;
+      this.$(".switch").hidden = cam || (!layout && !d.confirm);
+      this.$("#layout").hidden = this.$("#slotFields").hidden = !layout;
       this.$("#camLabel").hidden = !cam;
-      this.$("#durationLabel").hidden = !!d.confirm;
+      this.$("#durationLabel").hidden = !layout || !!d.confirm;
       this.$("output").textContent = d.duration + " s";
-      this.$(".chip").textContent = d.confirm
-        ? "Bis zur Bestätigung"
-        : d.duration + " Sekunden";
+      this.$(".chip").textContent = !layout
+        ? "Systemanzeige"
+        : d.confirm
+          ? "Bis zur Bestätigung"
+          : d.duration + " Sekunden";
       const box = this.$(".box");
       box.getAnimations({ subtree: true }).forEach((a) => a.cancel());
       box.hidden = false;
       box.style.cssText =
         "--accent:" +
-        palette[d.level] +
+        palette[layout ? d.level : "info"] +
         ";" +
-        d.position
+        (layout ? d.position : "top-right")
           .split("-")
           .map((k) => k + ":3.8%")
           .join(";");
@@ -488,16 +646,15 @@ details{border-top:1px solid var(--border);padding-top:14px}summary{cursor:point
       this.$(".box span").hidden = cam || !d.message;
       this.$(".box span").textContent = d.message || "";
       this.$(".box em").hidden = !d.confirm;
-      this.$(".progress").hidden = !!d.confirm;
+      this.$(".progress").hidden = !layout || !!d.confirm;
       this.$(".cam").hidden = !cam;
       this.$(".cam div").textContent =
         (d.kind === "live" ? "Livebild" : "Standbild") + " · Platzhalter";
-      const ids = this.targets(),
-        ready = ids.length > 0 && this.valid(d);
+      const ready = send.length > 0 && this.valid(d, false, layout);
       this.$("#check").disabled = !ids.length || this.busy;
       this.$("#send").disabled = !ready || this.busy;
       this.$("#dismiss").disabled =
-        !ids.length || !this.valid(d, true) || this.busy;
+        !dismiss.length || !this.valid(d, true) || this.busy;
       this.$("#selectAll").textContent =
         ids.length && ids.length === this.all(".targets input").length
           ? "Auswahl aufheben"
@@ -507,17 +664,19 @@ details{border-top:1px solid var(--border);padding-top:14px}summary{cursor:point
             "action: tv_notify.send",
             "target:",
             "  entity_id:",
-            ...ids.map((id) => "    - " + id),
+            ...send.map((id) => "    - " + id),
             "data:",
-            ...Object.entries(d).map(
+            ...Object.entries(this.payload(d, layout)).map(
               ([k, v]) => "  " + k + ": " + JSON.stringify(v),
             ),
           ].join("\n")
-        : "Ziel und vollständige Meldung auswählen.";
+        : excluded.length && !send.length
+          ? "Kein passendes Ziel für diese Meldung."
+          : "Ziel und vollständige Meldung auswählen.";
       this.$("#copy").disabled = !ready;
       if (!this.busy)
         this.report(
-          !this.valid(d, true)
+          !this.valid(d, true, layout)
             ? "Kennung prüfen. Erlaubt sind Kleinbuchstaben, Zahlen, - und _."
             : this.demo
               ? "Simulation ohne Verbindung zu echten Fernsehern."
@@ -543,7 +702,7 @@ details{border-top:1px solid var(--border);padding-top:14px}summary{cursor:point
           ],
           { duration: 260, easing: "ease-out" },
         );
-      if (!d.confirm)
+      if (!this.$(".progress").hidden)
         this.$(".progress").animate(
           [{ transform: "scaleX(1)" }, { transform: "scaleX(0)" }],
           { duration: d.duration * 1000, fill: "forwards" },
@@ -556,25 +715,34 @@ details{border-top:1px solid var(--border);padding-top:14px}summary{cursor:point
     }
     async dispatch(op) {
       const d = this.values(),
-        ids = this.targets(),
+        route = this.routing(d),
         checking = op === "check",
-        closing = op === "dismiss";
-      if (this.busy || !ids.length || (!checking && !this.valid(d, closing)))
+        closing = op === "dismiss",
+        ids = checking ? route.ids : closing ? route.dismiss : route.send;
+      if (
+        this.busy ||
+        !ids.length ||
+        (!checking && !this.valid(d, closing, route.layout))
+      )
         return;
       if (closing) this.$(".box").hidden = true;
       else if (!checking) this.play();
       if (this.demo) {
         const results = ids.map((id) => {
-          const { name, off } = this.devices.get(id);
+          const { name, off, caps } = this.devices.get(id);
           const status = off
             ? checking
               ? "aus"
               : "übersprungen (aus)"
             : checking
-              ? "bereit"
+              ? caps.layout
+                ? "bereit"
+                : "HA-Ziel verfügbar"
               : closing
                 ? "geschlossen"
-                : "angezeigt";
+                : caps.layout
+                  ? "angezeigt"
+                  : "weitergeleitet";
           return name + " · " + status;
         });
         this.report(
@@ -599,6 +767,9 @@ details{border-top:1px solid var(--border);padding-top:14px}summary{cursor:point
         event: "Ereignis ausgelöst",
         warning: "mit Warnung angenommen",
         ready: "Empfänger bereit",
+        forwarded: "an die Integration übergeben",
+        configured: "HA-Ziel verfügbar",
+        missing_target: "HA-Ziel nicht verfügbar",
         unverified: "App-Status nicht prüfbar",
         off: "TV aus",
         unknown: "TV-Status unbekannt",
@@ -618,12 +789,17 @@ details{border-top:1px solid var(--border);padding-top:14px}summary{cursor:point
               domain: "tv_notify",
               service: op,
               return_response: true,
-              service_data: checking ? {} : closing ? { slot: d.slot } : d,
+              service_data: checking
+                ? {}
+                : closing
+                  ? { slot: d.slot }
+                  : this.payload(d, device.caps.layout),
               target: { entity_id: id },
             });
             const status = response?.[id]?.status;
             const skipped =
-              !checking && ["off", "unknown", "offline"].includes(status);
+              !checking &&
+              ["off", "unknown", "offline", "missing_target"].includes(status);
             const ok =
               status in labels &&
               !["invalid_auth", "cannot_connect", "rejected"].includes(status);
