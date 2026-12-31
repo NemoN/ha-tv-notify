@@ -10,9 +10,9 @@
           "legacy": "Android TV · HA Video Toast TV (existing app)",
           "matter": "Matter · Messages",
           "webostv": "LG webOS TV",
-          "apple_tv": "Apple TV · HA2ATV"
+          "apple_tv": "Apple TV · HomeKit"
         },
-        "description": "Add one receiver for each destination. Matter, LG webOS and Apple TV use endpoints already set up in Home Assistant."
+        "description": "Set up one receiver per display. Choose an existing LG or Matter device. TV Notify creates a virtual doorbell for Apple TV."
       },
       "android": {
         "title": "2 of 3 · Connect Android TV",
@@ -114,26 +114,26 @@
         }
       },
       "apple_tv": {
-        "title": "2 of 3 · Apple TV · HA2ATV",
-        "description": "With Home Assistant 2026.12 or later, select a HA2ATV Notifications doorbell paired with Apple Home. The shared doorbell may reach every Apple TV. Snapshots require a dedicated doorbell per device. Check notifications on iPhone, iPad and Mac too.",
+        "title": "2 of 3 · Apple TV via HomeKit",
+        "description": "TV Notify creates a camera and a doorbell event. HomeKit Bridge shares each message as an image. Anyone subscribed to this doorbell may see it, including on iPhone, iPad and Mac. A media player only checks standby.",
         "data": {
           "name": "Display name",
           "receiver": "Receiver ID, e.g. living_room",
-          "destination": "Notification entity",
-          "player": "Media player for standby detection"
+          "player": "Media player for standby detection",
+          "allow_snapshot": "Allow camera snapshots for everyone receiving this doorbell"
         }
       },
       "review_apple_tv": {
-        "title": "3 of 3 · Apple TV · HA2ATV",
-        "description": "Check which TV displays notifications for this doorbell in Apple Home.\n\n**Destination**  `{destination}`\n\n**Receiver ID**  `{receiver}`\n\n**Media Player**  `{player}`",
+        "title": "3 of 3 · Apple TV via HomeKit",
+        "description": "Only text is enabled for this doorbell.\n\nAfter saving, add **HomeKit Bridge** in **Accessory** mode. Select only the **TV Notify {name}** camera. Pair in Apple Home and enable this doorbell on the intended Apple TV.\n\n**Receiver ID**  `{receiver}`\n\n**Media Player**  `{player}`",
         "menu_options": {
           "save": "Save",
           "edit": "Edit details"
         }
       },
-      "review_shared": {
-        "title": "3 of 3 · Shared doorbell",
-        "description": "**This doorbell may show text on all associated Apple TVs.** An optional media player only checks standby. It does not restrict delivery. Select a dedicated doorbell to target one TV.\n\n**Destination**  `{destination}`\n\n**Receiver ID**  `{receiver}`\n\n**Media Player**  `{player}`",
+      "review_snapshot": {
+        "title": "3 of 3 · Apple TV via HomeKit",
+        "description": "Snapshots are enabled for all recipients of this doorbell.\n\nAfter saving, add **HomeKit Bridge** in **Accessory** mode. Select only the **TV Notify {name}** camera. Pair in Apple Home and enable this doorbell on the intended Apple TV.\n\n**Receiver ID**  `{receiver}`\n\n**Media Player**  `{player}`",
         "menu_options": {
           "save": "Save",
           "edit": "Edit details"
@@ -155,7 +155,6 @@
       "reconfigure_successful": "Updated TV.",
       "no_matter": "No Matter notification entity found. Home Assistant 2027.1 or later and a display with the Messages cluster, PresentMessagesRequest and an enabled notify entity are required.",
       "no_webostv": "No LG player found. Set up LG webOS TV and enable its media player first.",
-      "no_apple_tv": "No HA2ATV notification entity found. Set up HA2ATV Notifications and HomeKit Bridge on Home Assistant 2026.12 or later. The Apple TV integration alone does not provide notifications.",
       "target_changed": "The destination has changed. Please select it again."
     }
   },
@@ -253,6 +252,12 @@
     },
     "no_access": {
       "message": "You do not have the required permission for this entity."
+    },
+    "bridge_required": {
+      "message": "Connect HomeKit Bridge in accessory mode to this TV Notify camera."
+    },
+    "picture_error": {
+      "message": "Unable to render the camera image."
     }
   }
 }

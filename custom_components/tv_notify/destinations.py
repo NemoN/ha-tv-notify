@@ -2,16 +2,13 @@
 
 from homeassistant.components.notify import BaseNotificationService
 from homeassistant.exceptions import ServiceValidationError
-from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 
 from .protocol import DOMAIN, KINDS
 
-HA2ATV = "ha2atv_notifications"
 ENDPOINTS = {
     "matter": ("notify", "matter"),
     "webostv": ("media_player", "webostv"),
-    "apple_tv": ("notify", HA2ATV),
 }
 MATTER_BYTES = 256
 
@@ -40,10 +37,6 @@ def resolve(hass, cfg):
     entry = er.async_get(hass).async_get(cfg["destination_id"])
     if not matches(entry, cfg["platform"]):
         return None
-    if cfg["platform"] == "apple_tv" and entry.config_subentry_id != cfg.get(
-        "apple_tv_id"
-    ):
-        return None
     return entry
 
 
@@ -68,39 +61,20 @@ def webos_action(hass, entry):
     return None
 
 
-def apple_device(hass, entry):
-    """Only a dedicated HA2ATV doorbell can receive a camera image."""
-    if not (
-        entry
-        and entry.config_subentry_id
-        and entry.device_id
-        and hass.services.has_service(HA2ATV, "send")
-    ):
-        return None
-    device = dr.async_get(hass).async_get(entry.device_id)
-    if (
-        device
-        and not device.disabled
-        and device.model == "Apple TV"
-        and (HA2ATV, entry.config_subentry_id) in device.identifiers
-        and entry.config_entry_id == device.config_entry_id
-    ):
-        return device.id
-    return None
-
-
-def capabilities(hass, cfg):
+def capabilities(cfg):
     """The same capability data drives validation and the designer."""
     platform = cfg["platform"]
+    if platform == "apple_tv":
+        return {
+            "kinds": ["text", "snapshot"] if cfg.get("allow_snapshot") else ["text"],
+            "layout": False,
+            "doorbell": True,
+        }
     if platform not in ENDPOINTS:
         return {"kinds": list(KINDS), "layout": True}
     result = {"kinds": ["text"], "layout": False}
     if platform == "matter":
         result["max_bytes"] = MATTER_BYTES
-    elif platform == "apple_tv":
-        result["shared"] = not cfg.get("apple_tv_id")
-        if apple_device(hass, resolve(hass, cfg)):
-            result["kinds"].append("snapshot")
     return result
 
 
@@ -113,9 +87,9 @@ def plain_text(notice):
     return f"{notice.title}\n{notice.message}"
 
 
-def validate(hass, cfg, notice):
+def validate(cfg, notice):
     """Reject unsupported operations before reading a camera or sending anything."""
-    caps = capabilities(hass, cfg)
+    caps = capabilities(cfg)
     if not notice or notice.kind not in caps["kinds"] or notice.confirm:
         raise ServiceValidationError(
             translation_domain=DOMAIN, translation_key="unsupported"
@@ -154,21 +128,6 @@ async def forward(hass, cfg, notice, context):
     if cfg["platform"] == "webostv":
         action = webos_action(hass, entry)
         target = None
-    elif cfg["platform"] == "apple_tv":
-        if notice.kind == "snapshot":
-            device_id = apple_device(hass, entry)
-            if not device_id:
-                raise ServiceValidationError(
-                    translation_domain=DOMAIN, translation_key="unsupported"
-                )
-            domain, action, target = HA2ATV, "send", None
-            fields = {
-                "message": notice.title,
-                "camera": notice.camera,
-                "apple_tv": [device_id],
-            }
-        elif notice.message and notice.title != "Home Assistant":
-            fields = {"title": notice.title, "message": notice.message}
     await hass.services.async_call(
         domain, action, fields, target=target, blocking=True, context=context
     )

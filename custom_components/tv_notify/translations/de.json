@@ -10,9 +10,9 @@
           "legacy": "Android TV · HA Video Toast TV (bisherige App)",
           "matter": "Matter · Messages",
           "webostv": "LG webOS TV",
-          "apple_tv": "Apple TV · HA2ATV"
+          "apple_tv": "Apple TV · HomeKit"
         },
-        "description": "Richte für jedes Ziel einen Empfänger ein. Für Matter, LG webOS und Apple TV verwende die bereits in Home Assistant eingerichteten Ziele."
+        "description": "Pro Bildschirm ein Ziel einrichten. Für LG und Matter wählst du ein vorhandenes Gerät. Für Apple TV erstellt TV Notify eine virtuelle Türklingel."
       },
       "android": {
         "title": "2 von 3 · Android TV verbinden",
@@ -114,26 +114,26 @@
         }
       },
       "apple_tv": {
-        "title": "2 von 3 · Apple TV · HA2ATV",
-        "description": "Ab Home Assistant 2026.12 eine Türklingel aus HA2ATV Notifications wählen und in Apple Home koppeln. Die gemeinsame Türklingel kann alle Apple TVs erreichen. Für Standbilder ist eine eigene Türklingel pro Gerät erforderlich. Prüfe auch die Hinweise auf iPhone, iPad und Mac.",
+        "title": "2 von 3 · Apple TV über HomeKit",
+        "description": "TV Notify erstellt eine Kamera und ein Türklingelereignis. Die HomeKit Bridge überträgt den Text als Bild. Jeder Empfänger der Türklingel kann das Bild sehen. Prüfe auch iPhone, iPad und Mac. Ein Media Player dient nur zur Standby-Erkennung.",
         "data": {
           "name": "Anzeigename",
           "receiver": "Zielkennung, z. B. wohnzimmer",
-          "destination": "Benachrichtigungsentität",
-          "player": "Media Player für die Erkennung von Standby"
+          "player": "Media Player für die Erkennung von Standby",
+          "allow_snapshot": "Kamerastandbilder für alle Empfänger dieser Türklingel erlauben"
         }
       },
       "review_apple_tv": {
-        "title": "3 von 3 · Apple TV · HA2ATV",
-        "description": "Prüfe in Apple Home, welcher Fernseher Meldungen dieser Türklingel zeigt.\n\n**Ziel**  `{destination}`\n\n**Zielkennung**  `{receiver}`\n\n**Media Player**  `{player}`",
+        "title": "3 von 3 · Apple TV über HomeKit",
+        "description": "Die Türklingel zeigt ausschließlich Text.\n\nNach dem Speichern die **HomeKit Bridge** hinzufügen. Im Modus **Zubehör** nur die Kamera **TV Notify {name}** wählen. In Apple Home koppeln und die Türklingel auf dem gewünschten Apple TV aktivieren.\n\n**Zielkennung**  `{receiver}`\n\n**Media Player**  `{player}`",
         "menu_options": {
           "save": "Speichern",
           "edit": "Angaben ändern"
         }
       },
-      "review_shared": {
-        "title": "3 von 3 · Gemeinsame Türklingel",
-        "description": "**Diese Türklingel kann Text auf allen zugeordneten Apple TVs anzeigen.** Ein optionaler Media Player prüft nur den Standby-Status. Er begrenzt die Empfänger nicht. Für ein Einzelgerät eine eigene Türklingel wählen.\n\n**Ziel**  `{destination}`\n\n**Zielkennung**  `{receiver}`\n\n**Media Player**  `{player}`",
+      "review_snapshot": {
+        "title": "3 von 3 · Apple TV über HomeKit",
+        "description": "Kamerastandbilder sind für alle Empfänger der Türklingel freigegeben.\n\nNach dem Speichern die **HomeKit Bridge** hinzufügen. Im Modus **Zubehör** nur die Kamera **TV Notify {name}** wählen. In Apple Home koppeln und die Türklingel auf dem gewünschten Apple TV aktivieren.\n\n**Zielkennung**  `{receiver}`\n\n**Media Player**  `{player}`",
         "menu_options": {
           "save": "Speichern",
           "edit": "Angaben ändern"
@@ -155,7 +155,6 @@
       "reconfigure_successful": "Fernseher aktualisiert.",
       "no_matter": "Keine passende Matter-Benachrichtigung gefunden. Ab Home Assistant 2027.1 benötigt der Bildschirm den Messages-Cluster mit PresentMessagesRequest und eine aktivierte notify-Entität.",
       "no_webostv": "Kein LG-Fernseher gefunden. Richte zuerst die Integration LG webOS TV ein und aktiviere den Media Player.",
-      "no_apple_tv": "Keine HA2ATV-Benachrichtigung gefunden. Ab Home Assistant 2026.12 HA2ATV Notifications und die HomeKit Bridge einrichten. Die Apple-TV-Integration allein bietet keine Nachrichten.",
       "target_changed": "Das Ziel hat sich geändert. Bitte erneut auswählen."
     }
   },
@@ -253,6 +252,12 @@
     },
     "no_access": {
       "message": "Für diese Entität fehlt die Berechtigung."
+    },
+    "bridge_required": {
+      "message": "Die HomeKit Bridge im Zubehörmodus mit der Kamera dieses TV-Notify-Geräts verbinden."
+    },
+    "picture_error": {
+      "message": "Das Kamerabild konnte nicht verarbeitet werden."
     }
   }
 }

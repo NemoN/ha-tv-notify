@@ -13,6 +13,8 @@
     "network"
   ],
   "dependencies": [
+    "camera",
+    "event",
     "frontend",
     "http",
     "notify",
@@ -24,5 +26,5 @@
   "iot_class": "local_push",
   "issue_tracker": "https://github.com/NemoN/ha-tv-notify/issues",
   "requirements": [],
-  "version": "0.4.0b1"
+  "version": "0.4.0b2"
 }

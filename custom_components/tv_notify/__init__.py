@@ -10,10 +10,18 @@ from homeassistant.core import SupportsResponse, callback
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers import service
 
+from .apple import Doorbell
 from .protocol import COLORS, CORNERS, DOMAIN, IDENT, KINDS
 
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
-PLATFORMS = [Platform.NOTIFY]
+
+
+def platforms(entry):
+    if entry.data["platform"] == "apple_tv":
+        return [Platform.CAMERA, Platform.EVENT, Platform.NOTIFY]
+    return [Platform.NOTIFY]
+
+
 MODULE = "/tv-notify-assets/designer.js"
 PANEL = "tv-notify"
 
@@ -98,7 +106,9 @@ async def async_setup(hass, config):
 
 async def async_setup_entry(hass, entry):
     entries = hass.data[DOMAIN]["entries"]
-    await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+    if entry.data["platform"] == "apple_tv":
+        entry.runtime_data = Doorbell()
+    await hass.config_entries.async_forward_entry_setups(entry, platforms(entry))
     if not entries:
         await panel_custom.async_register_panel(
             hass,
@@ -106,7 +116,7 @@ async def async_setup_entry(hass, entry):
             webcomponent_name="tv-notify-designer",
             sidebar_title="TV Notify",
             sidebar_icon="mdi:television-guide",
-            module_url=MODULE + "?v=0.4.0b1",
+            module_url=MODULE + "?v=0.4.0b2",
             trust_external=True,
         )
     entries.add(entry.entry_id)
@@ -114,7 +124,7 @@ async def async_setup_entry(hass, entry):
 
 
 async def async_unload_entry(hass, entry):
-    if not await hass.config_entries.async_unload_platforms(entry, PLATFORMS):
+    if not await hass.config_entries.async_unload_platforms(entry, platforms(entry)):
         return False
     entries = hass.data[DOMAIN]["entries"]
     entries.discard(entry.entry_id)

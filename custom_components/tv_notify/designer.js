@@ -369,6 +369,7 @@ details{border-top:1px solid var(--border);padding-top:14px}summary{cursor:point
             "notify.studio": demoDevice("Studio", "webostv", textOnly),
             "notify.kino": demoDevice("Heimkino", "apple_tv", {
               ...textOnly,
+              doorbell: true,
               kinds: ["text", "snapshot"],
             }),
             "media_player.matter": { state: power("matter"), attributes: {} },
@@ -397,7 +398,8 @@ details{border-top:1px solid var(--border);padding-top:14px}summary{cursor:point
                 ? full
                 : textOnly),
           ]);
-        if (id.startsWith("camera.")) cams.push([id, a.friendly_name || id]);
+        if (id.startsWith("camera.") && !a.tv_notify_picture)
+          cams.push([id, a.friendly_name || id]);
       }
       const fingerprint = JSON.stringify([tvs, cams]);
       if (fingerprint === this.fingerprint) return;
@@ -433,7 +435,7 @@ details{border-top:1px solid var(--border);padding-top:14px}summary{cursor:point
         const support = document.createElement("small");
         support.textContent =
           caps.kinds.map((k) => content[k]).join(" · ") +
-          (caps.shared ? " · gemeinsame Türklingel" : "");
+          (caps.doorbell ? " · HomeKit" : "");
         label.toggleAttribute(
           "data-paused",
           off || unknown || (platform === "android" && !connected),
@@ -498,7 +500,7 @@ details{border-top:1px solid var(--border);padding-top:14px}summary{cursor:point
         notices = [];
       let bytes = null,
         max = null,
-        shared = false,
+        doorbell = false,
         native = false;
       for (const id of ids) {
         const { caps, name } = this.devices.get(id);
@@ -520,7 +522,7 @@ details{border-top:1px solid var(--border);padding-top:14px}summary{cursor:point
             continue;
           }
         }
-        if (caps.shared) shared = true;
+        if (caps.doorbell) doorbell = true;
         if (!caps.layout) native = true;
         send.push(id);
       }
@@ -537,9 +539,9 @@ details{border-top:1px solid var(--border);padding-top:14px}summary{cursor:point
         notices.push(
           "Für Matter den Text kürzen. Die Nachricht wird nicht abgeschnitten.",
         );
-      if (shared)
+      if (doorbell)
         notices.push(
-          "Die gemeinsame Türklingel kann alle verbundenen Apple TVs erreichen.",
+          "Bei Apple TV erhalten alle Abonnenten dieser Türklingel das Bild.",
         );
       if (native)
         notices.push(
@@ -555,7 +557,7 @@ details{border-top:1px solid var(--border);padding-top:14px}summary{cursor:point
         bytes,
         max,
         excluded,
-        shared,
+        doorbell,
         notices,
       };
     }
@@ -593,7 +595,7 @@ details{border-top:1px solid var(--border);padding-top:14px}summary{cursor:point
         bytes,
         max,
         excluded,
-        shared,
+        doorbell,
         notices,
       } = this.routing(d);
       this.all("[data-kind]").forEach((el) => {
@@ -611,7 +613,7 @@ details{border-top:1px solid var(--border);padding-top:14px}summary{cursor:point
       );
       const info = this.$(".compat");
       info.hidden = !notices.length;
-      info.classList.toggle("caution", !!excluded.length || shared);
+      info.classList.toggle("caution", !!excluded.length || doorbell);
       info.textContent = notices.join("\n");
       const counter = this.$("#bytes");
       counter.hidden = bytes === null;
@@ -768,6 +770,8 @@ details{border-top:1px solid var(--border);padding-top:14px}summary{cursor:point
         warning: "mit Warnung angenommen",
         ready: "Empfänger bereit",
         forwarded: "an die Integration übergeben",
+        signalled: "Türklingel ausgelöst",
+        bridge_required: "HomeKit Bridge im Zubehörmodus einrichten",
         configured: "HA-Ziel verfügbar",
         missing_target: "HA-Ziel nicht verfügbar",
         unverified: "App-Status nicht prüfbar",
@@ -799,7 +803,13 @@ details{border-top:1px solid var(--border);padding-top:14px}summary{cursor:point
             const status = response?.[id]?.status;
             const skipped =
               !checking &&
-              ["off", "unknown", "offline", "missing_target"].includes(status);
+              [
+                "off",
+                "unknown",
+                "offline",
+                "missing_target",
+                "bridge_required",
+              ].includes(status);
             const ok =
               status in labels &&
               !["invalid_auth", "cannot_connect", "rejected"].includes(status);

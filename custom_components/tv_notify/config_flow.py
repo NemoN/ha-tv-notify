@@ -22,7 +22,8 @@ class TVNotifyFlow(ConfigFlow, domain=DOMAIN):
 
     async def async_step_user(self, user_input=None):
         return self.async_show_menu(
-            step_id="user", menu_options=["tizen", "android", *dest.ENDPOINTS, "legacy"]
+            step_id="user",
+            menu_options=["tizen", "android", *dest.ENDPOINTS, "apple_tv", "legacy"],
         )
 
     async def async_step_reconfigure(self, user_input=None):
@@ -46,7 +47,11 @@ class TVNotifyFlow(ConfigFlow, domain=DOMAIN):
         return await self._linked("webostv", user_input)
 
     async def async_step_apple_tv(self, user_input=None):
-        return await self._linked("apple_tv", user_input)
+        return await self._form(
+            "apple_tv",
+            user_input,
+            {vol.Optional("allow_snapshot", default=False): bool},
+        )
 
     async def _linked(self, platform, data):
         options = dest.choices(self.hass, platform)
@@ -75,6 +80,7 @@ class TVNotifyFlow(ConfigFlow, domain=DOMAIN):
         errors = {}
         if data is not None:
             defer_check = data.get("defer_check", False)
+            allow_snapshot = data.get("allow_snapshot", False)
             data = {
                 k: v.strip()
                 for k, v in data.items()
@@ -82,6 +88,8 @@ class TVNotifyFlow(ConfigFlow, domain=DOMAIN):
             }
             data["platform"] = platform
             key = data.get("receiver", "")
+            if platform == "apple_tv":
+                data["allow_snapshot"] = allow_snapshot
             if not IDENT.fullmatch(key):
                 errors["receiver"] = "identifier"
             elif not data.get("name"):
@@ -94,8 +102,6 @@ class TVNotifyFlow(ConfigFlow, domain=DOMAIN):
                     errors["destination"] = "invalid_target"
                 else:
                     data["destination_id"] = entry.id
-                    if platform == "apple_tv":
-                        data["apple_tv_id"] = entry.config_subentry_id
             elif platform == "tizen":
                 try:
                     host = IPv4Address(data.get("host", ""))
@@ -151,13 +157,14 @@ class TVNotifyFlow(ConfigFlow, domain=DOMAIN):
         key = data["receiver"]
         defer_check = self.deferred
         review = "review_offline" if defer_check else "review_" + platform
-        if platform == "apple_tv" and not data.get("apple_tv_id"):
-            review = "review_shared"
+        if platform == "apple_tv" and data.get("allow_snapshot"):
+            review = "review_snapshot"
         return self.async_show_menu(
             step_id=review,
             menu_options=["save", "edit"],
             description_placeholders={
                 "receiver": key,
+                **({"name": data["name"]} if platform == "apple_tv" else {}),
                 **(
                     {"destination": data["destination"]}
                     if platform in dest.ENDPOINTS
@@ -175,7 +182,7 @@ class TVNotifyFlow(ConfigFlow, domain=DOMAIN):
     async_step_review_matter = _review
     async_step_review_webostv = _review
     async_step_review_apple_tv = _review
-    async_step_review_shared = _review
+    async_step_review_snapshot = _review
 
     async def async_step_edit(self, user_input=None):
         """Show the previous choices again. Never refill a secret."""
