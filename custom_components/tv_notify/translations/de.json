@@ -1,0 +1,174 @@
+{
+  "title": "TV Notify",
+  "config": {
+    "step": {
+      "user": {
+        "title": "1 von 3 · TV-App auswählen",
+        "menu_options": {
+          "android": "Android TV · TV Notify",
+          "tizen": "Samsung · Tizen Notifier",
+          "legacy": "Android TV · HA Video Toast TV (bisherige App)"
+        },
+        "description": "Richte für jeden Fernseher einen eigenen Empfänger ein. Du kannst die App später auf dem TV installieren."
+      },
+      "android": {
+        "title": "2 von 3 · Android TV verbinden",
+        "description": "In der TV-Notify-App dieselbe Zielkennung und ein Token des gewählten Kontos verwenden. Am besten ein eigenes Benutzerkonto ohne Adminrechte anlegen.",
+        "data": {
+          "name": "Anzeigename",
+          "receiver": "Zielkennung, z. B. wohnzimmer",
+          "player": "Media Player für die Erkennung von Standby",
+          "receiver_user": "Home-Assistant-Konto des Fernsehers"
+        }
+      },
+      "legacy": {
+        "title": "2 von 3 · Vorhandene Android-App",
+        "description": "Sendet ha_tv_toast ohne Empfangsbestätigung. Nur für die angepasste App mit Zielfilter. Die bisherige 0.2.1 verwendet wohnzimmer. Keine Zugangsdaten als Nachricht senden.",
+        "data": {
+          "name": "Anzeigename",
+          "receiver": "Zielkennung der App",
+          "player": "Media Player für die Erkennung von Standby"
+        }
+      },
+      "tizen": {
+        "title": "2 von 3 · Samsung verbinden",
+        "description": "Token bei jeder Einrichtung eingeben. Für die sofortige Prüfung den Notifier starten. Bei ausgeschaltetem TV kannst du die Prüfung im Designer nachholen. HTTP im vertrauenswürdigen Heimnetz über Port 9123.",
+        "data": {
+          "name": "Anzeigename",
+          "receiver": "Zielkennung, z. B. schlafzimmer",
+          "player": "Media Player für die Erkennung von Standby",
+          "host": "Lokale IPv4-Adresse des Fernsehers",
+          "token": "Token des Tizen Notifiers",
+          "start_script": "Optionales HA-Skript zum Starten des Notifiers auf diesem TV",
+          "defer_check": "Ohne Verbindung zum TV einrichten"
+        }
+      },
+      "review_tizen": {
+        "title": "3 von 3 · Einrichtung prüfen",
+        "description": "Samsung unter **{host}** hat das Token akzeptiert.\n\n**Zielkennung**  `{receiver}`\n\n**Media Player**  `{player}`\n\nOhne Media Player kann TV Notify Standby nicht erkennen.",
+        "menu_options": {
+          "save": "Speichern",
+          "edit": "Angaben ändern"
+        }
+      },
+      "review_offline": {
+        "title": "3 von 3 · Einrichtung prüfen",
+        "description": "Samsung unter **{host}** wurde nicht kontaktiert. Wenn der TV läuft, wähle im Designer „Status prüfen“.\n\n**Zielkennung**  `{receiver}`\n\n**Media Player**  `{player}`\n\nOhne Media Player kann TV Notify Standby nicht erkennen.",
+        "menu_options": {
+          "save": "Speichern",
+          "edit": "Angaben ändern"
+        }
+      },
+      "review_android": {
+        "title": "3 von 3 · Einrichtung prüfen",
+        "description": "Gib in der TV-Notify-App dieselbe Zielkennung und ein Token des gewählten Kontos ein.\n\n**Zielkennung**  `{receiver}`\n\n**Media Player**  `{player}`\n\nOhne Media Player kann TV Notify Standby nicht erkennen.",
+        "menu_options": {
+          "save": "Speichern",
+          "edit": "Angaben ändern"
+        }
+      },
+      "review_legacy": {
+        "title": "3 von 3 · Einrichtung prüfen",
+        "description": "Die bisherige Android-App erhält Ereignisse ohne Empfangsbestätigung.\n\n**Zielkennung**  `{receiver}`\n\n**Media Player**  `{player}`\n\nOhne Media Player kann TV Notify Standby nicht erkennen.",
+        "menu_options": {
+          "save": "Speichern",
+          "edit": "Angaben ändern"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Der Notifier antwortet nicht.",
+      "rejected": "Unerwartete Antwort des Fernsehers.",
+      "invalid_auth": "Das Notifier-Token stimmt nicht.",
+      "identifier": "1–48 Zeichen, Kleinbuchstaben, Zahlen, Bindestrich und Unterstrich. Mit Buchstabe oder Zahl beginnen.",
+      "needs_player": "Für das Startskript den Fernseher auswählen.",
+      "host": "Eine private IPv4-Adresse eingeben.",
+      "required": "Bitte einen Namen eingeben."
+    },
+    "abort": {
+      "already_configured": "Diese Zielkennung oder TV-Adresse wird schon verwendet.",
+      "reconfigure_successful": "Fernseher aktualisiert."
+    }
+  },
+  "services": {
+    "send": {
+      "name": "Einblendung senden",
+      "description": "Zeigt Text, ein Standbild oder einen MJPEG-Stream an.",
+      "fields": {
+        "title": {
+          "name": "Titel"
+        },
+        "message": {
+          "name": "Nachricht",
+          "description": "Nur für Textmeldungen."
+        },
+        "camera": {
+          "name": "Kamera"
+        },
+        "kind": {
+          "name": "Inhalt"
+        },
+        "position": {
+          "name": "Position"
+        },
+        "slot": {
+          "name": "Kennung",
+          "description": "Dieselbe Kennung ersetzt eine laufende Meldung."
+        },
+        "confirm": {
+          "name": "Bis zur Bestätigung anzeigen",
+          "description": "Nur bei Text. OK oder Zurück schließt die Meldung."
+        },
+        "duration": {
+          "name": "Dauer"
+        },
+        "level": {
+          "name": "Akzent"
+        },
+        "skip_offline": {
+          "name": "Ausgeschaltete Ziele überspringen",
+          "description": "Überspringt ausgeschaltete oder unbekannte Mediaplayer und getrennte Android-Empfänger. Übertragungsfehler werden weiterhin gemeldet."
+        }
+      }
+    },
+    "dismiss": {
+      "name": "Einblendung schließen",
+      "description": "Schließt die Meldung mit dieser Kennung.",
+      "fields": {
+        "slot": {
+          "name": "Kennung"
+        }
+      }
+    },
+    "check": {
+      "name": "Empfänger prüfen",
+      "description": "Prüft TV-Status und Verbindung ohne Einblendung oder App-Start. Die bisherige Android-App kann den Empfang nicht bestätigen."
+    }
+  },
+  "exceptions": {
+    "invalid_auth": {
+      "message": "Das TV-Token ist ungültig."
+    },
+    "rejected": {
+      "message": "Der Fernseher hat die Anfrage abgelehnt."
+    },
+    "cannot_connect": {
+      "message": "Der Notifier antwortet nicht."
+    },
+    "offline": {
+      "message": "Die Android-App ist nicht verbunden."
+    },
+    "timer": {
+      "message": "Die Meldung wurde angenommen, aber das Zeitlimit von 600 Sekunden blieb möglicherweise aktiv."
+    },
+    "camera_url": {
+      "message": "Interne Home-Assistant-Adresse oder Kamerazugriff fehlt."
+    },
+    "unknown": {
+      "message": "Der Zustand des Fernsehers ist unbekannt."
+    },
+    "off": {
+      "message": "Der Fernseher ist ausgeschaltet."
+    }
+  }
+}

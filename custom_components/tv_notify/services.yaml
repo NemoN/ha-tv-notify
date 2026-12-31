@@ -1,0 +1,69 @@
+send:
+  target:
+    entity:
+      integration: tv_notify
+      domain: notify
+  fields:
+    skip_offline:
+      default: false
+      selector:
+        boolean:
+    title:
+      default: Home Assistant
+      selector:
+        text:
+    message:
+      selector:
+        text:
+          multiline: true
+    kind:
+      default: text
+      selector:
+        select:
+          options: [text, snapshot, live]
+    camera:
+      selector:
+        entity:
+          domain: camera
+    position:
+      default: top-right
+      selector:
+        select:
+          options: [top-right, top-left, bottom-right, bottom-left]
+    level:
+      default: info
+      selector:
+        select:
+          options: [info, success, warning, error]
+    duration:
+      default: 8
+      selector:
+        number:
+          min: 1
+          max: 120
+          mode: box
+          unit_of_measurement: s
+    confirm:
+      default: false
+      selector:
+        boolean:
+    slot:
+      default: standard
+      selector:
+        text:
+dismiss:
+  target:
+    entity:
+      integration: tv_notify
+      domain: notify
+  fields:
+    slot:
+      required: true
+      default: standard
+      selector:
+        text:
+check:
+  target:
+    entity:
+      integration: tv_notify
+      domain: notify

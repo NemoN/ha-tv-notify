@@ -1,0 +1,26 @@
+{
+  "domain": "tv_notify",
+  "name": "TV Notify",
+  "categories": [
+    "messaging_notifications.push_notifications",
+    "media_entertainment.tv_streaming"
+  ],
+  "codeowners": [
+    "@NemoN"
+  ],
+  "config_flow": true,
+  "connectivity": [
+    "network"
+  ],
+  "dependencies": [
+    "notify",
+    "panel_custom",
+    "websocket_api"
+  ],
+  "documentation": "https://github.com/NemoN/TV-Notify",
+  "integration_type": "device",
+  "iot_class": "local_push",
+  "issue_tracker": "https://github.com/NemoN/TV-Notify/issues",
+  "requirements": [],
+  "version": "0.3.0"
+}

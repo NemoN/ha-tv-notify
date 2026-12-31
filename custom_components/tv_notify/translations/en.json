@@ -1,0 +1,171 @@
+{
+  "title": "TV Notify",
+  "config": {
+    "step": {
+      "user": {
+        "title": "1 of 3 · Choose the TV app",
+        "menu_options": {
+          "android": "Android TV · TV Notify",
+          "tizen": "Samsung · Tizen Notifier",
+          "legacy": "Android TV · HA Video Toast TV (existing app)"
+        },
+        "description": "Set up one receiver per TV. You can install the TV app later."
+      },
+      "android": {
+        "title": "2 of 3 · Connect Android TV",
+        "description": "Use the same receiver ID and the selected user's token on the TV. Prefer a separate non-admin account.",
+        "data": {
+          "name": "Display name",
+          "receiver": "Receiver ID",
+          "player": "Media player for standby detection",
+          "receiver_user": "TV user account"
+        }
+      },
+      "legacy": {
+        "title": "2 of 3 · Existing Android receiver",
+        "description": "Fires ha_tv_toast without delivery confirmation. Use only with a receiver that filters by target.",
+        "data": {
+          "name": "Display name",
+          "receiver": "Target ID",
+          "player": "Media player for standby detection"
+        }
+      },
+      "tizen": {
+        "title": "2 of 3 · Connect Samsung",
+        "description": "Enter the token each time. Start the notifier to check now or defer the check until the TV is on. Uses HTTP on port 9123 on your trusted home network.",
+        "data": {
+          "name": "Display name",
+          "receiver": "Receiver ID",
+          "player": "Media player for standby detection",
+          "host": "Local IPv4 address",
+          "token": "Tizen Notifier token",
+          "start_script": "Optional notifier launch script for this TV",
+          "defer_check": "Set up without contacting the TV"
+        }
+      },
+      "review_tizen": {
+        "title": "3 of 3 · Review setup",
+        "description": "Samsung at **{host}** accepted the token.\n\n**Receiver ID**  `{receiver}`\n\n**Media player**  `{player}`\n\nStandby detection requires a media player.",
+        "menu_options": {
+          "save": "Save",
+          "edit": "Edit details"
+        }
+      },
+      "review_offline": {
+        "title": "3 of 3 · Review setup",
+        "description": "Samsung at **{host}** was not contacted. Check the connection in the designer once the TV is on.\n\n**Receiver ID**  `{receiver}`\n\n**Media player**  `{player}`\n\nStandby detection requires a media player.",
+        "menu_options": {
+          "save": "Save",
+          "edit": "Edit details"
+        }
+      },
+      "review_android": {
+        "title": "3 of 3 · Review setup",
+        "description": "Enter the same receiver ID and a token for the selected account in the TV Notify app.\n\n**Receiver ID**  `{receiver}`\n\n**Media player**  `{player}`\n\nStandby detection requires a media player.",
+        "menu_options": {
+          "save": "Save",
+          "edit": "Edit details"
+        }
+      },
+      "review_legacy": {
+        "title": "3 of 3 · Review setup",
+        "description": "The existing Android app receives events without delivery confirmation.\n\n**Receiver ID**  `{receiver}`\n\n**Media player**  `{player}`\n\nStandby detection requires a media player.",
+        "menu_options": {
+          "save": "Save",
+          "edit": "Edit details"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Notifier unavailable.",
+      "rejected": "Unexpected response.",
+      "invalid_auth": "Invalid notifier token.",
+      "identifier": "Use 1–48 lowercase letters, digits, hyphens or underscores. Start with a letter or digit.",
+      "needs_player": "Select the TV to allow launching.",
+      "host": "Enter a private IPv4 address.",
+      "required": "Enter a name."
+    },
+    "abort": {
+      "already_configured": "This receiver or address is already in use.",
+      "reconfigure_successful": "Updated TV."
+    }
+  },
+  "services": {
+    "send": {
+      "name": "Send overlay",
+      "description": "Show text, a snapshot or MJPEG stream.",
+      "fields": {
+        "title": {
+          "name": "Title"
+        },
+        "message": {
+          "name": "Message"
+        },
+        "camera": {
+          "name": "Camera"
+        },
+        "kind": {
+          "name": "Content"
+        },
+        "position": {
+          "name": "Position"
+        },
+        "slot": {
+          "name": "Slot"
+        },
+        "confirm": {
+          "name": "Wait for OK or Back (text only)"
+        },
+        "duration": {
+          "name": "Duration"
+        },
+        "level": {
+          "name": "Accent"
+        },
+        "skip_offline": {
+          "name": "Skip offline TVs",
+          "description": "Skip players that are off or unknown and disconnected Android receivers. Transport errors are still reported."
+        }
+      }
+    },
+    "dismiss": {
+      "name": "Dismiss overlay",
+      "description": "Close the overlay in a specific slot.",
+      "fields": {
+        "slot": {
+          "name": "Slot"
+        }
+      }
+    },
+    "check": {
+      "name": "Check receiver",
+      "description": "Check power and connectivity without starting an app or displaying a message. The legacy receiver cannot confirm connectivity."
+    }
+  },
+  "exceptions": {
+    "invalid_auth": {
+      "message": "Invalid TV token."
+    },
+    "rejected": {
+      "message": "TV rejected request."
+    },
+    "cannot_connect": {
+      "message": "Notifier not responding."
+    },
+    "offline": {
+      "message": "Android receiver disconnected."
+    },
+    "timer": {
+      "message": "Request accepted, but the 600-second limit may still apply."
+    },
+    "camera_url": {
+      "message": "Missing internal URL or camera access."
+    },
+    "unknown": {
+      "message": "Unknown TV power state."
+    },
+    "off": {
+      "message": "The TV is off."
+    }
+  }
+}
