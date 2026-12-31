@@ -12,9 +12,9 @@ Home Assistant ab 2026.10 und ein passender Empfänger auf jedem TV. Die Integra
 
 ## Installation
 
-[In HACS oder im Marketplace öffnen](https://my.home-assistant.io/redirect/hacs_repository/?owner=NemoN&repository=TV-Notify&category=integration)
+[In HACS oder im Marketplace öffnen](https://my.home-assistant.io/redirect/hacs_repository/?owner=NemoN&repository=ha-tv-notify&category=integration)
 
-1. Ab 2026.11 unter **Einstellungen → Marketplace → Über Link hinzufügen** das Repository `NemoN/TV-Notify` eintragen. Dazu muss GitHub mit dem Marketplace verbunden sein. Unter 2026.10 in HACS das Repository als benutzerdefinierte Integration hinzufügen.
+1. Ab 2026.11 unter **Einstellungen → Marketplace → Über Link hinzufügen** das Repository `NemoN/ha-tv-notify` eintragen. Dazu muss GitHub mit dem Marketplace verbunden sein. Unter 2026.10 in HACS das Repository als benutzerdefinierte Integration hinzufügen.
 2. **TV Notify** installieren und Home Assistant bei Aufforderung neu starten. Für eine manuelle Installation den Ordner `custom_components/tv_notify` nach `/config/custom_components/tv_notify` kopieren und neu starten. Bei Updates zuerst die bisherige Version sichern.
 
 <!-- ha-marketplace:exclude-end -->
