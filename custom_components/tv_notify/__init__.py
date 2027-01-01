@@ -116,7 +116,7 @@ async def async_setup_entry(hass, entry):
             webcomponent_name="tv-notify-designer",
             sidebar_title="TV Notify",
             sidebar_icon="mdi:television-guide",
-            module_url=MODULE + "?v=0.4.0b2",
+            module_url=MODULE + "?v=0.4.0b3",
             trust_external=True,
         )
     entries.add(entry.entry_id)

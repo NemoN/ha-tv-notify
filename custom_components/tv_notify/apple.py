@@ -135,14 +135,22 @@ class Doorbell:
                 return None
         return "bridge_required"
 
+    @staticmethod
+    def check_source(hass, entity_id):
+        """Do not feed virtual notification cameras back into one another."""
+        entity = er.async_get(hass).async_get(entity_id)
+        state = hass.states.get(entity_id)
+        if (entity and entity.platform == DOMAIN) or (
+            state and state.attributes.get("tv_notify_picture")
+        ):
+            raise ServiceValidationError(
+                translation_domain=DOMAIN, translation_key="unsupported"
+            )
+
     async def prepare(self, hass, notice):
         photo = None
         if notice.camera:
-            entity = er.async_get(hass).async_get(notice.camera)
-            if entity and entity.platform == DOMAIN:
-                raise ServiceValidationError(
-                    translation_domain=DOMAIN, translation_key="unsupported"
-                )
+            self.check_source(hass, notice.camera)
             photo = (
                 await camera.async_get_image(hass, notice.camera, timeout=10)
             ).content

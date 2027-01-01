@@ -115,12 +115,13 @@
       },
       "apple_tv": {
         "title": "2 of 3 · Apple TV via HomeKit",
-        "description": "TV Notify creates a camera and a doorbell event. HomeKit Bridge shares each message as an image. Anyone subscribed to this doorbell may see it, including on iPhone, iPad and Mac. A media player only checks standby.",
+        "description": "HomeKit Bridge makes the notification available as a snapshot and video from a virtual doorbell. Choose separately whether to share snapshots and live video from another camera. All doorbell recipients can see them, including on iPhone, iPad and Mac. A media player only checks standby.",
         "data": {
           "name": "Display name",
           "receiver": "Receiver ID, e.g. living_room",
           "player": "Media player for standby detection",
-          "allow_snapshot": "Allow camera snapshots for everyone receiving this doorbell"
+          "allow_snapshot": "Allow camera snapshots for everyone receiving this doorbell",
+          "allow_live": "Allow live camera video for all doorbell recipients (no audio, up to 35 seconds)"
         }
       },
       "review_apple_tv": {
@@ -134,6 +135,22 @@
       "review_snapshot": {
         "title": "3 of 3 · Apple TV via HomeKit",
         "description": "Snapshots are enabled for all recipients of this doorbell.\n\nAfter saving, add **HomeKit Bridge** in **Accessory** mode. Select only the **TV Notify {name}** camera. Pair in Apple Home and enable this doorbell on the intended Apple TV.\n\n**Receiver ID**  `{receiver}`\n\n**Media Player**  `{player}`",
+        "menu_options": {
+          "save": "Save",
+          "edit": "Edit details"
+        }
+      },
+      "review_live": {
+        "title": "3 of 3 · Apple TV via HomeKit",
+        "description": "Live video is enabled for all doorbell recipients. Snapshot messages remain disabled. Live video starts only when a live message is sent. It has no audio and runs for up to 35 seconds. Apple Home may retain previews.\n\nAfter saving, add **HomeKit Bridge** in **Accessory** mode. Select only the **TV Notify {name}** camera. Pair in Apple Home and enable this doorbell on the intended Apple TV.\n\n**Receiver ID**  `{receiver}`\n\n**Media Player**  `{player}`",
+        "menu_options": {
+          "save": "Save",
+          "edit": "Edit details"
+        }
+      },
+      "review_both": {
+        "title": "3 of 3 · Apple TV via HomeKit",
+        "description": "Camera snapshots and live video are enabled for all doorbell recipients. Live video starts only when a live message is sent. It has no audio and runs for up to 35 seconds. Apple Home may retain previews.\n\nAfter saving, add **HomeKit Bridge** in **Accessory** mode. Select only the **TV Notify {name}** camera. Pair in Apple Home and enable this doorbell on the intended Apple TV.\n\n**Receiver ID**  `{receiver}`\n\n**Media Player**  `{player}`",
         "menu_options": {
           "save": "Save",
           "edit": "Edit details"
@@ -171,7 +188,8 @@
           "description": "For text messages only."
         },
         "camera": {
-          "name": "Camera"
+          "name": "Camera",
+          "description": "Enable the matching camera mode on the Apple TV target first. All doorbell recipients can see the image."
         },
         "kind": {
           "name": "Content"
@@ -190,7 +208,7 @@
         },
         "duration": {
           "name": "Duration",
-          "description": "Samsung and Android TV only."
+          "description": "Display duration on Samsung and Android TV. On Apple TV it limits live camera video to a maximum of 35 seconds."
         },
         "level": {
           "name": "Accent",
@@ -258,6 +276,9 @@
     },
     "picture_error": {
       "message": "Unable to render the camera image."
+    },
+    "live_unavailable": {
+      "message": "Live video is unavailable. Check that the camera provides an accessible MJPEG, RTSP or HTTP video stream and FFmpeg is working in Home Assistant."
     }
   }
 }

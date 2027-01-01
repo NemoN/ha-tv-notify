@@ -65,11 +65,12 @@ def capabilities(cfg):
     """The same capability data drives validation and the designer."""
     platform = cfg["platform"]
     if platform == "apple_tv":
-        return {
-            "kinds": ["text", "snapshot"] if cfg.get("allow_snapshot") else ["text"],
-            "layout": False,
-            "doorbell": True,
-        }
+        kinds = ["text"]
+        if cfg.get("allow_snapshot"):
+            kinds.append("snapshot")
+        if cfg.get("allow_live"):
+            kinds.append("live")
+        return {"kinds": kinds, "layout": False, "doorbell": True}
     if platform not in ENDPOINTS:
         return {"kinds": list(KINDS), "layout": True}
     result = {"kinds": ["text"], "layout": False}

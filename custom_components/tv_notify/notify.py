@@ -145,7 +145,11 @@ class Receiver(NotifyEntity):
     async def _check_access(self, entity_id, context, policy=POLICY_READ):
         if context and context.user_id:
             user = await self.hass.auth.async_get_user(context.user_id)
-            if not user or not user.permissions.check_entity(entity_id, policy):
+            if (
+                not user
+                or not user.is_active
+                or not user.permissions.check_entity(entity_id, policy)
+            ):
                 raise ServiceValidationError(
                     translation_domain=DOMAIN, translation_key="no_access"
                 )
@@ -174,14 +178,7 @@ class Receiver(NotifyEntity):
                 if self.linked or self.doorbell:
                     try:
                         if self.doorbell:
-                            frame = await self.doorbell.prepare(self.hass, notice)
-                            # A camera fetch can outlive a power change or a config reload.
-                            if not self.active:
-                                raise TVError("missing_target")
-                            if blocked := await self._blocked(context):
-                                raise TVError(blocked)
-                            self.doorbell.picture.show(frame)
-                            self.doorbell.button.ring(context)
+                            await self._signal(notice, context)
                         else:
                             await dest.forward(self.hass, self.cfg, notice, context)
                     except HomeAssistantError:
@@ -228,6 +225,31 @@ class Receiver(NotifyEntity):
                 if self.active:
                     self.async_write_ha_state()
             return {"status": self.status}
+
+    async def _signal(self, notice, context):
+        picture = self.doorbell.picture
+
+        async def check():
+            # A frame can finish after a permission, power or config change.
+            if not self.active or self.doorbell.picture is not picture:
+                raise TVError("missing_target")
+            if blocked := await self._blocked(context):
+                raise TVError(blocked)
+            if notice.camera:
+                await self._check_access(notice.camera, context)
+                state = self.hass.states.get(notice.camera)
+                if not state or state.state in ("unavailable", "unknown", "off"):
+                    raise TVError("missing_target")
+
+        if notice.kind == "live":
+            self.doorbell.check_source(self.hass, notice.camera)
+            await check()
+            await picture.show_live(notice, self._player(), check)
+        else:
+            frame = await self.doorbell.prepare(self.hass, notice)
+            await check()
+            picture.show(frame)
+        self.doorbell.button.ring(context)
 
     def _client(self):
         return Tizen(

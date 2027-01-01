@@ -1,6 +1,7 @@
 {
   "domain": "tv_notify",
   "name": "TV Notify",
+  "after_dependencies": ["ffmpeg"],
   "categories": [
     "messaging_notifications.push_notifications",
     "media_entertainment.tv_streaming"
@@ -26,5 +27,5 @@
   "iot_class": "local_push",
   "issue_tracker": "https://github.com/NemoN/ha-tv-notify/issues",
   "requirements": [],
-  "version": "0.4.0b2"
+  "version": "0.4.0b3"
 }

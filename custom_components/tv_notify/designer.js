@@ -207,7 +207,7 @@ details{border-top:1px solid var(--border);padding-top:14px}summary{cursor:point
               )
               .join("")}</div></div>
           </div>
-          <label id="durationLabel"><div class="bar">Anzeigedauer<output for="duration"></output></div><input id="duration" type="range" min="1" max="120" step="1"></label>
+          <label id="durationLabel"><div class="bar"><span id="durationTitle">Anzeigedauer</span><output for="duration"></output></div><input id="duration" type="range" min="1" max="120" step="1"></label>
           <label class="switch"><input id="confirm" type="checkbox">Mit OK oder Zurück bestätigen</label>
           <details><summary>Kennung &amp; Vorlagen</summary><div id="slotFields"><label>Kennung<input id="slot" required maxlength="48" pattern="[a-z0-9][a-z0-9_\\-]{0,47}"></label>
           <small>Meldungen mit derselben Kennung ersetzen sich auf dem gewählten TV.</small></div>
@@ -370,7 +370,7 @@ details{border-top:1px solid var(--border);padding-top:14px}summary{cursor:point
             "notify.kino": demoDevice("Heimkino", "apple_tv", {
               ...textOnly,
               doorbell: true,
-              kinds: ["text", "snapshot"],
+              kinds: ["text", "snapshot", "live"],
             }),
             "media_player.matter": { state: power("matter"), attributes: {} },
             "media_player.webostv": { state: power("webostv"), attributes: {} },
@@ -539,15 +539,20 @@ details{border-top:1px solid var(--border);padding-top:14px}summary{cursor:point
         notices.push(
           "Für Matter den Text kürzen. Die Nachricht wird nicht abgeschnitten.",
         );
+      const liveDoorbell = doorbell && d.kind === "live";
       if (doorbell)
         notices.push(
-          "Bei Apple TV erhalten alle Abonnenten dieser Türklingel das Bild.",
+          liveDoorbell
+            ? `Alle Empfänger der Apple-TV-Türklingel können ${Math.min(d.duration, 35)} ${d.duration === 1 ? "Sekunde" : "Sekunden"} live mitsehen. Ohne Ton, maximal 35 Sekunden.`
+            : "Bei Apple TV erhalten alle Abonnenten dieser Türklingel das Bild.",
         );
       if (native)
         notices.push(
-          layout
-            ? "Position, Akzent, Dauer und Schließen gelten nur für Samsung und Android TV."
-            : "Die Plattform bestimmt Aussehen und Anzeigedauer.",
+          liveDoorbell
+            ? "Die Dauer begrenzt die Übertragung. Apple Home bestimmt, wie lange der Hinweis sichtbar bleibt."
+            : layout
+              ? "Position, Akzent, Dauer und Schließen gelten nur für Samsung und Android TV."
+              : "Die Plattform bestimmt Aussehen und Anzeigedauer.",
         );
       return {
         ids,
@@ -568,6 +573,7 @@ details{border-top:1px solid var(--border);padding-top:14px}summary{cursor:point
         kind,
         title,
         skip_offline,
+        ...(kind === "live" ? { duration: Math.min(d.duration, 35) } : {}),
         ...(kind === "text" ? { message: d.message } : { camera: d.camera }),
       };
     }
@@ -626,8 +632,14 @@ details{border-top:1px solid var(--border);padding-top:14px}summary{cursor:point
       this.$(".switch").hidden = cam || (!layout && !d.confirm);
       this.$("#layout").hidden = this.$("#slotFields").hidden = !layout;
       this.$("#camLabel").hidden = !cam;
-      this.$("#durationLabel").hidden = !layout || !!d.confirm;
-      this.$("output").textContent = d.duration + " s";
+      const liveOnly = !layout && doorbell && d.kind === "live";
+      this.$("#durationLabel").hidden = (!layout && !liveOnly) || !!d.confirm;
+      this.$("#durationTitle").textContent = liveOnly
+        ? "Übertragungsdauer"
+        : "Anzeigedauer";
+      this.$("#duration").max = liveOnly ? "35" : "120";
+      this.$("output").textContent =
+        (liveOnly ? Math.min(d.duration, 35) : d.duration) + " s";
       this.$(".chip").textContent = !layout
         ? "Systemanzeige"
         : d.confirm

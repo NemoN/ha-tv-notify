@@ -50,7 +50,10 @@ class TVNotifyFlow(ConfigFlow, domain=DOMAIN):
         return await self._form(
             "apple_tv",
             user_input,
-            {vol.Optional("allow_snapshot", default=False): bool},
+            {
+                vol.Optional("allow_snapshot", default=False): bool,
+                vol.Optional("allow_live", default=False): bool,
+            },
         )
 
     async def _linked(self, platform, data):
@@ -81,6 +84,7 @@ class TVNotifyFlow(ConfigFlow, domain=DOMAIN):
         if data is not None:
             defer_check = data.get("defer_check", False)
             allow_snapshot = data.get("allow_snapshot", False)
+            allow_live = data.get("allow_live", False)
             data = {
                 k: v.strip()
                 for k, v in data.items()
@@ -90,6 +94,7 @@ class TVNotifyFlow(ConfigFlow, domain=DOMAIN):
             key = data.get("receiver", "")
             if platform == "apple_tv":
                 data["allow_snapshot"] = allow_snapshot
+                data["allow_live"] = allow_live
             if not IDENT.fullmatch(key):
                 errors["receiver"] = "identifier"
             elif not data.get("name"):
@@ -157,8 +162,11 @@ class TVNotifyFlow(ConfigFlow, domain=DOMAIN):
         key = data["receiver"]
         defer_check = self.deferred
         review = "review_offline" if defer_check else "review_" + platform
-        if platform == "apple_tv" and data.get("allow_snapshot"):
-            review = "review_snapshot"
+        if platform == "apple_tv":
+            if data.get("allow_live"):
+                review = "review_both" if data.get("allow_snapshot") else "review_live"
+            elif data.get("allow_snapshot"):
+                review = "review_snapshot"
         return self.async_show_menu(
             step_id=review,
             menu_options=["save", "edit"],
@@ -183,6 +191,8 @@ class TVNotifyFlow(ConfigFlow, domain=DOMAIN):
     async_step_review_webostv = _review
     async_step_review_apple_tv = _review
     async_step_review_snapshot = _review
+    async_step_review_live = _review
+    async_step_review_both = _review
 
     async def async_step_edit(self, user_input=None):
         """Show the previous choices again. Never refill a secret."""
