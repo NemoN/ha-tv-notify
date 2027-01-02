@@ -1,123 +1,142 @@
 # TV Notify
 
-Mit TV Notify schickst du eine Nachricht aus Home Assistant an einen oder mehrere Fernseher. Wähle im Designer die Geräte aus, prüfe die Vorschau und sende die Meldung direkt oder kopiere die YAML-Aktion in eine Automation. Der Designer zeigt pro Ziel, welche Inhalte es unterstützt.
+**English** · [Deutsch](README.de.md) · [Release 0.4.1](https://github.com/NemoN/ha-tv-notify/releases/tag/0.4.1)
 
-**Version 0.4.1** unterstützt Samsung Tizen, LG webOS, Android TV einschließlich Google TV und Displays mit Matter Messages.
-
-![TV Notify in Home Assistant mit vier simulierten Zielen](docs/Designer.png)
-
-## Plattformen
-
-| Ziel | Text | Standbild | Livebild | Voraussetzung |
-|---|:---:|:---:|:---:|---|
-| Samsung Tizen | Ja | Ja | Ja | Bereits eingerichteter Tizen Notifier |
-| Android TV / Google TV | Ja | Ja | Ja | TV Notify für Android oder die angepasste HA Video Toast TV mit Zielfilter |
-| LG webOS · Text | Ja | – | – | Gekoppelte Integration [LG webOS TV](https://www.home-assistant.io/integrations/webostv/#notifications) |
-| LG webOS · Grafik (experimentell) | Ja, mit Symbol | Nach Freigabe | – | LG webOS TV und die lokale Grafik-App 0.2.0 |
-| Matter | Ja | – | – | Home Assistant ab 2027.1, Display mit Messages-Cluster und aktivierter Benachrichtigungsentität |
-
-TV Notify benötigt Home Assistant ab 2026.10. Für die Textanzeige über Matter ist Home Assistant ab 2027.1 erforderlich. Die Installation richtet keine TV-Apps oder weiteren Integrationen ein. Auf Samsung und Android hängen einzelne Funktionen von der TV-App ab. Bei nativem LG-Text und Matter bestimmen die Plattformen Aussehen und Dauer der Meldung.
+Send a notification from Home Assistant to one TV or several at once. Preview your message, send it right away, or copy the YAML into an automation. TV Notify supports Samsung Tizen, LG webOS, Android TV, Google TV and displays with Matter Messages.
 
 <!-- ha-marketplace:exclude-start -->
 
-## Installation
+## Quick start
 
-Der [Installationsassistent für 0.4.1](https://github.com/NemoN/ha-tv-notify/releases/download/0.4.1/TV-Notify-Installer-0.4.1.zip) enthält die Home-Assistant-ZIP, die LG-App und die signierte Android-APK. Entpacke die ZIP auf dem Computer. Auf dem Mac öffnest du **TV Notify starten.command**. Alternativ startest du im entpackten Hauptordner `python3 -m installer.server` oder unter Windows `py -3 -m installer.server`. Erforderlich ist Python ab 3.11. Für eine Vorschau ohne Installation öffne `dist/TV-Notify-Setup.html`.
+1. **Install TV Notify from HACS or the Marketplace.** Use the first button to add the repository, then install TV Notify. Restart Home Assistant if prompted.
 
-### Nur die Integration installieren
+   [![Open NemoN/ha-tv-notify in HACS or the Home Assistant Marketplace](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=NemoN&repository=ha-tv-notify&category=integration)
 
-1. [Repository in HACS oder im Marketplace öffnen](https://my.home-assistant.io/redirect/hacs_repository/?owner=NemoN&repository=ha-tv-notify&category=integration). Alternativ ab Home Assistant 2026.11 unter **Einstellungen → Marketplace → Über Link hinzufügen** das Repository `NemoN/ha-tv-notify` eintragen. Dazu GitHub mit dem Marketplace verbinden. Unter 2026.10 in HACS als benutzerdefinierte Integration hinzufügen.
-2. **TV Notify** installieren und Home Assistant bei Aufforderung neu starten. Für Updates zuerst die bisherige Version sichern.
+2. **Add the integration to Home Assistant.** After installation, use the second button and confirm with **OK**. Choose your TV platform and give the screen a unique receiver ID, such as `living_room`.
 
-Für die manuelle Installation die [Home-Assistant-ZIP aus Release 0.4.1](https://github.com/NemoN/ha-tv-notify/releases/download/0.4.1/TV-Notify-Home-Assistant-0.4.1.zip) entpacken. Den enthaltenen Ordner `custom_components/tv_notify` nach `/config/custom_components/tv_notify` kopieren und Home Assistant neu starten.
+   [![Add TV Notify to Home Assistant](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=tv_notify)
+
+Need a TV app? The [desktop installer](https://github.com/NemoN/ha-tv-notify/releases/download/0.4.1/TV-Notify-Installer-0.4.1.zip) includes the LG graphics app and the signed Android APK. For text on a paired LG TV, you can skip the app.
 
 <!-- ha-marketplace:exclude-end -->
 
-## Umstieg auf 0.4.1
+![TV Notify in Home Assistant showing a preview and four simulated destinations in the German interface](docs/Designer.png)
 
-Sichere vor dem Update die bisherige Installation. Ersetze bei der manuellen Installation den **gesamten Ordner** `custom_components/tv_notify` durch den gleichnamigen Ordner aus dem neuen Paket. Beim Kopieren über den vorhandenen Ordner können nicht mehr benötigte Module zurückbleiben. Andere Integrationen bleiben unverändert.
+## Supported devices
 
-**Von 0.3.0** kannst du direkt auf 0.4.1 aktualisieren. Die Einträge und Entitäts-IDs für Samsung und beide Android-Varianten bleiben bestehen. Auch LG und Matter aus den Vorabversionen behalten ihre IDs. LG-Textziele bleiben im Textmodus.
+| Platform | Text | Snapshot | Live video | What you need |
+|---|:---:|:---:|:---:|---|
+| Samsung Tizen | Yes | Yes | Yes | Tizen Notifier running on the TV |
+| Android TV / Google TV | Yes | Yes | Yes | TV Notify for Android or a version of HA Video Toast TV that filters by target |
+| LG webOS · Text | Yes | – | – | A TV paired with [LG webOS TV](https://www.home-assistant.io/integrations/webostv/#notifications) |
+| LG webOS · Graphics (experimental) | With icon | Opt-in | – | LG webOS TV and the TV Notify graphics app 0.2.0 |
+| Matter | Yes | – | – | Home Assistant 2027.1 or later and a display with the Messages cluster and an enabled notification entity |
 
-**Von Beta 2 oder 3 mit Apple TV** solltest du vor dem Update die betroffenen Automationen und Verknüpfungen prüfen. Die Unterstützung für Apple TV einschließlich der virtuellen Türklingel und Kamera entfällt. Alte Einträge bleiben inaktiv und können einen Einrichtungsfehler anzeigen. Entferne unter **Einstellungen → Geräte & Dienste → TV Notify** nur das nicht mehr benötigte Ziel. Die anderen Fernseher bleiben eingerichtet.
+TV Notify requires Home Assistant 2026.10 or later. Set up the TV apps and any required device integrations separately. The receiver app determines which features are available on Samsung and Android. LG's built-in notifications and Matter displays control their own appearance and duration.
 
-## Fernseher hinzufügen
+<!-- ha-marketplace:exclude-start -->
 
-Öffne den [Einrichtungsassistenten](https://my.home-assistant.io/redirect/config_flow_start/?domain=tv_notify) oder **Einstellungen → Geräte & Dienste → Integration hinzufügen → TV Notify**. Gib jedem Ziel einen Namen und eine eindeutige Kennung wie `wohnzimmer`. Prüfe die Zuordnung vor dem Speichern. Bestehende Samsung- und Android-Einträge aus 0.3.0 kannst du weiterverwenden.
+## Installation options
 
-### Samsung und Android TV
+My Home Assistant may ask for your Home Assistant URL the first time you use either button. The first button opens HACS on Home Assistant 2026.10 and the [built-in Marketplace](https://contributors.home-assistant.io/marketplace/guides/catalog/#custom-repositories) from 2026.11 onwards. To add a custom repository in the Marketplace, sign in as a Home Assistant administrator and connect GitHub.
 
-Für **Samsung** die lokale IPv4-Adresse und das Token des Notifiers verwenden. Bei ausgeschaltetem Fernseher **Ohne Verbindung zum TV einrichten** wählen. Samsung nutzt HTTP auf Port 9123. Nur in einem vertrauenswürdigen Netz betreiben. Ein optionales Startskript darf nur die App auf dem eingeschalteten Fernseher starten.
+- If the link doesn't open, go to **Settings → Marketplace → Add from link** and enter `https://github.com/NemoN/ha-tv-notify`. In HACS, add the same URL under **Custom repositories** and choose **Integration**.
+- To run the [desktop installer](https://github.com/NemoN/ha-tv-notify/releases/download/0.4.1/TV-Notify-Installer-0.4.1.zip), extract the entire ZIP. With Python 3.11 or later, run `python3 -m installer.server` from the extracted folder or `py -3 -m installer.server` on Windows. On macOS you can open **TV Notify starten.command**. Open `dist/TV-Notify-Setup.html` for a preview. The installer and the notification designer use German labels.
+- For a manual installation, extract the [Home Assistant ZIP](https://github.com/NemoN/ha-tv-notify/releases/download/0.4.1/TV-Notify-Home-Assistant-0.4.1.zip). Copy the `tv_notify` folder from `custom_components` to `/config/custom_components/` and restart Home Assistant.
 
-Die [signierte Android-App 0.1.0](https://github.com/NemoN/ha-tv-notify/releases/download/0.4.1/TV-Notify-Android-0.1.0.apk) benötigt Android 8 oder neuer mit Unterstützung für Einblendungen. Installiere die APK auf dem Fernseher und wähle **Einblendungen erlauben**. Die App hat die Paketkennung `local.tvnotify.receiver`. [Lizenzhinweise zur APK](docs/Android-Lizenzen.txt)
+<!-- ha-marketplace:exclude-end -->
 
-Wähle für den TV ein eigenes Home-Assistant-Konto ohne Administratorrechte. Trage am TV dieselbe Zielkennung, die Home-Assistant-Adresse und ein Token dieses Kontos ein. Verwende möglichst HTTPS und gib das Token direkt am TV ein. Die optionale Smartphone-Einrichtung arbeitet über HTTP und ist für ein vertrauenswürdiges lokales Netz gedacht. Die bisherige Android-App muss `ha_tv_toast` mit Zielfilter abonnieren. Sie meldet keinen Verbindungsstatus zurück.
+## Upgrading to 0.4.1
+
+Back up your configuration first. For manual updates, replace the **entire** `custom_components/tv_notify` directory so files from earlier versions don't linger. Leave other integrations in place.
+
+**From 0.3.0** you can upgrade directly. Samsung and both Android receivers keep their entries and entity IDs. LG and Matter entries from the betas keep their IDs too. Existing LG text destinations stay in text mode.
+
+**If you used Apple TV in Beta 2 or 3**, review your automations and links before updating. This release removes Apple TV, including the virtual doorbell and camera. Old entries remain inactive and may show a setup error. In **Settings → Devices & services → TV Notify**, remove only the obsolete entry. Your other TVs stay configured.
+
+## Add a TV
+
+Open **Settings → Devices & services → Add integration → TV Notify**. Set up one destination per screen. Check the name, receiver ID and device before saving. To add another TV, open TV Notify and add another entry.
+
+### Samsung Tizen
+
+Enter the TV's local IPv4 address and the Tizen Notifier token. If the TV is off, choose **Set up without contacting the TV** and check the connection when it's on. The notifier uses HTTP on port 9123. Use it only on a trusted network. An optional launch script should start the notifier only when the TV is already on.
+
+### Android TV and Google TV
+
+1. Install the [signed Android app 0.1.0](https://github.com/NemoN/ha-tv-notify/releases/download/0.4.1/TV-Notify-Android-0.1.0.apk) on Android 8 or later and allow display over other apps (**Einblendungen erlauben**). The package ID is `local.tvnotify.receiver`. [Android licenses](docs/Android-Lizenzen.txt)
+2. Choose a dedicated Home Assistant account without administrator rights for the TV. Enter the Home Assistant URL, the same receiver ID and a long-lived access token for that account on the TV.
+3. Select **Speichern und starten** (save and start). Check the connection in the designer. Use HTTPS where possible and enter the token directly on the TV. The optional phone setup uses HTTP and is intended for trusted local networks.
+
+If you use the older HA Video Toast TV app, it must listen for `ha_tv_toast` events and filter them by target. It doesn't report its connection status.
 
 ### LG webOS
 
-**Text** ist die Voreinstellung. Kopple den Fernseher mit „LG webOS TV“ und wähle in TV Notify den zugehörigen Media Player. TV Notify verwendet die an genau diesen Eintrag gebundene Benachrichtigungsaktion. Das Update schaltet auf vorhandenen LG-Zielen keine neuen Funktionen ein.
+**Text** is the default. Pair your TV with LG webOS TV and select its media player in TV Notify. Messages use the notification action associated with that specific TV. An update leaves existing LG features unchanged.
 
-**Grafik** benötigt die separate App `de.tvnotify.overlay`. Die App zeigt ein Symbol oder ein freigegebenes Standbild. Stelle Ecke, Akzent und Anzeigedauer im Designer ein. Auf dem LG ersetzt eine neue Karte immer die bisherige. Für `lg_symbol` stehen `brand`, `washer` und `door` zur Verfügung. Livevideo und die Bestätigung per Fernbedienung sind auf LG deaktiviert.
+**Graphics** requires the `de.tvnotify.overlay` app. Each new card replaces the previous one. Choose a corner, accent color and duration in the designer. The `lg_symbol` options are `brand`, `washer` and `door`. Live video and remote confirmation are unavailable on LG.
 
-HACS und Marketplace installieren nur die Home-Assistant-Integration. Die Datei `TV-Notify-LG-webOS-0.2.0.ipk` liegt im [LG-Paket mit Anleitung](https://github.com/NemoN/ha-tv-notify/releases/download/0.4.1/TV-Notify-LG-webOS-0.2.0.zip) und im Installationsassistenten. Installiere sie über den LG-Entwicklermodus auf dem Fernseher und prüfe eine Testkarte bei laufendem Video. Aktiviere den Grafikmodus anschließend beim Hinzufügen oder Neukonfigurieren des LG-Ziels. Kamera-Standbilder benötigen eine zweite Freigabe. Alle Zuschauer können das Bild sehen. TV Notify übergibt eine JPEG-Vorschau als Startparameter an den Fernseher.
+1. Get `TV-Notify-LG-webOS-0.2.0.ipk` from the [LG package](https://github.com/NemoN/ha-tv-notify/releases/download/0.4.1/TV-Notify-LG-webOS-0.2.0.zip) or the desktop installer. HACS and the Marketplace install only the Home Assistant integration.
+2. Install the app using [LG Developer Mode](https://webostv.developer.lge.com/develop/getting-started/developer-mode-app). Check that a test card appears while a video is playing. We tested the app in the webOS TV 3.0 emulator. Check HDMI and streaming apps on your own TV.
+3. Enable graphics when you add or reconfigure the LG entry. Camera snapshots require separate permission. TV Notify passes a JPEG preview to the app when it launches. Anyone watching the TV can see it.
 
-Der [LG Developer Mode](https://webostv.developer.lge.com/develop/getting-started/developer-mode-app) ist zeitlich begrenzt. Der Grafikmodus wurde mit dem webOS-TV-3.0-Emulator erprobt. Die Darstellung auf einem bestimmten Fernseher, über HDMI oder über einer Streaming-App muss separat geprüft werden.
+If the TV explicitly rejects a launch or the LG command action is missing, TV Notify tries the native text notification once (`lg_fallback`). It skips this fallback for snapshots and ambiguous responses. `lg_ready` means the TV lists the app as installed. `lg_requested` means the TV accepted the launch request. Check the screen to confirm that the card appeared.
 
-#### Restlaufzeit und Verlängerung in 0.4.1
+#### LG Developer Mode and remaining time
 
-![Beispielkarte eines simulierten LG-Ziels mit vier Entitäten](docs/LG-Developer-Mode.png)
+LG Developer Mode expires. Under **Settings → Devices & services → TV Notify → LG entry → Reconfigure**, graphics mode offers two independent options. Weekly requests continue after an update. Online checks are off by default.
 
-Die Beispielkarte zeigt simulierte Zeitwerte. Die letzte erfolgreiche Verlängerung bleibt unbekannt, bis TV Notify nach einer eigenen Anfrage eine gestiegene Laufzeit gemessen hat.
-
-Unter **Einstellungen → Geräte & Dienste → TV Notify → LG-Ziel → Neu konfigurieren** kannst du im Grafikmodus zwei unabhängige Optionen einschalten. Eine bestehende wöchentliche Verlängerung läuft nach dem Update weiter. Die Online-Abfrage bleibt zunächst aus.
-
-| Online-Abfrage | Automatische Verlängerung | Verhalten |
+| Online checks | Automatic extension | What happens |
 |---|---|---|
-| Aus | Aus | Nur auf ausdrückliche Anforderung verlängern. |
-| Aus | Ein | Beim nächsten geeigneten Zeitpunkt und danach wöchentlich anfragen. Erfolg am TV prüfen. |
-| Ein | Aus | Vier Entitäten, Warnung unter 72 Stunden und manuelle Verlängerung. |
-| Ein | Ein | Zusätzlich unter 168 Stunden automatisch anfragen und das neue Ablaufdatum prüfen. |
+| Off | Off | Request an extension manually. |
+| Off | On | Request an extension at the next suitable opportunity, then weekly. Check the result on the TV. |
+| On | Off | Get four entities and a warning below 72 hours. Request extensions manually. |
+| On | On | Also request an extension below 168 hours and check whether the expiry time increased. |
 
-Für **Restlaufzeit online bei LG abfragen** brauchst du das eigene Developer-Mode-Sitzungstoken dieses Fernsehers. Gib es ausschließlich im geschützten Feld von Home Assistant ein. Die Abfrage sendet es per HTTPS an LG. Es wird im Eintrag gespeichert und kann in Backups enthalten sein. Ein LG-Passwort oder die CLI-Passphrase eignet sich dafür nicht. Ohne dieses Token kannst du den Wochenmodus verwenden.
+**Check remaining time online with LG** requires this TV's Developer Mode session token. Enter it only in the protected field in Home Assistant. The integration sends the token to LG over HTTPS and stores it in the configuration entry. Backups can contain it. Your LG password and CLI passphrase won't work here. Weekly requests work without a token.
 
-Vergleiche beim Einrichten die angezeigte Zeit mit **Remain Session** am TV. Unter dem LG-Ziel findest du **Restlaufzeit**, **Ablaufdatum**, **Letzte erfolgreiche Verlängerung** und **Verlängerung erforderlich**. Die Abfrage läuft alle sechs Stunden, die Anzeige zählt lokal weiter. Im Designer kannst du den Wert auch im Standby neu abrufen. Eine fehlgeschlagene Abfrage setzt die aktuellen Werte auf „Nicht verfügbar“ und pausiert automatische Anfragen. Die letzte Bestätigung bleibt erhalten.
+![Example dashboard card with four entities and simulated LG session data](docs/LG-Developer-Mode.png)
 
-**LG Developer Mode automatisch verlängern** wartet auf die erkannte Startseite oder die Developer-Mode-App und prüft nach 15 Sekunden erneut den Vordergrund. Bei Standby, Wiedergabe oder unbekannter App wartet TV Notify. Die App kann sich öffnen. Bei freigegebener Online-Abfrage prüft TV Notify nach einer Minute und bei Bedarf fünf Minuten später, ob die Laufzeit gestiegen ist. Ein angenommener App-Start allein reicht für den Erfolgssensor nicht aus.
+Compare **Remaining time** with **Remain Session** on the TV. The other entities are **Expiration**, **Last confirmed extension** and **Extension required**. The last confirmed extension stays unknown until TV Notify measures a time increase after its own request.
 
-Die [Dashboard-Vorlage](docs/LG-Developer-Mode.yaml) zeigt alle vier Werte in einer Standardkarte. Wähle **Dashboard bearbeiten → Karte hinzufügen → Manuell**, füge den YAML-Inhalt ein und passe die vier Entitäts-IDs für dein Ziel an.
+Home Assistant checks with LG every six hours and counts down locally. You can refresh the reading in the designer even when the TV is in standby. If a check fails, current readings become unavailable and automatic requests pause. The previous confirmation stays on record.
 
-**Beide Funktionen sind experimentell.** Das SDK hat keine aktive LG-Entwicklersitzung. Vergleiche die Laufzeit vor und nach der ersten Anfrage am TV. Falls nötig, wähle vor Ablauf **EXTEND**.
+**Automatically extend LG Developer Mode** waits for the TV's home screen or Developer Mode app and checks the foreground app again after 15 seconds. It waits during playback, standby or when it can't identify the app. Developer Mode may open on the TV. With online checks enabled, TV Notify checks the result after one minute and, if needed, again five minutes later.
 
-Bei einem ausdrücklich abgelehnten App-Start oder fehlender LG-Befehlsaktion versucht TV Notify, eine Textmeldung einmal über den nativen Weg zu senden (`lg_fallback`). Bei Standbildern oder unklarer Antwort entfällt dieser zweite Versuch. `lg_ready` bestätigt die Installation laut App-Liste, `lg_requested` die Annahme der Startanfrage. Nur am Bildschirm lässt sich die tatsächliche Anzeige prüfen.
+To add the [dashboard card](docs/LG-Developer-Mode.yaml), select **Edit dashboard → Add card → Manual**. Paste the YAML and replace the four example entity IDs with yours. You can translate the card's German display names.
+
+**Both features are experimental.** The emulator has no active LG developer session. Compare **Remain Session** before and after the first request. If necessary, select **EXTEND** on the TV before the session expires.
 
 ### Matter
 
-Wähle die `notify`-Entität des Displays. Unterstützt das Gerät den Befehl `PresentMessagesRequest` im Cluster Messages nicht, gibt es kein passendes Ziel. Titel, Zeilenumbruch und Nachricht teilen sich [256 UTF-8-Bytes](https://github.com/home-assistant/core/blob/2027.1.0b0/homeassistant/components/matter/notify.py). Der Designer zählt mit. Ein zu langer Text wird für Matter abgewiesen. In Home Assistant 2027.1.0b0 ist die Dauer auf 60 Sekunden eingestellt.
+Select the display's `notify` entity. The device needs to support `PresentMessagesRequest` in the Messages cluster. The title, line break and message share a [256-byte UTF-8 limit](https://github.com/home-assistant/core/blob/2027.1.0b0/homeassistant/components/matter/notify.py). The designer counts the bytes and rejects oversized messages for Matter. Home Assistant 2027.1.0b0 sets the duration to 60 seconds.
 
-## Designer und Automationen
+## Send your first notification
 
-In der Seitenleiste **TV Notify** öffnen, mit **Status prüfen** beginnen und eine kurze Textmeldung testen. Wählst du zum Beispiel ein Livebild für alle Geräte, benennt der Designer die ausgelassenen Ziele. In der Vorschau sind Kameras Platzhalter. **YAML** übernimmt nur Ziele, die den gewählten Inhalt unterstützen.
+Open **TV Notify** in the sidebar. Select a TV, click **Status prüfen** (check status) and send a short text with **Senden** (send). The designer flags devices that can't show the selected content. Camera previews use placeholders. **YAML** copies an action for compatible destinations only.
+
+Replace these example entity IDs with the notification entities created by TV Notify.
 
 ```yaml
 action: tv_notify.send
 target:
   entity_id:
-    - notify.wohnzimmer
-    - notify.kueche
+    - notify.living_room
+    - notify.kitchen
 data:
-  title: "Waschmaschine fertig"
-  message: "Die Wäsche kann raus."
+  title: "Laundry"
+  message: "The washing machine has finished."
   skip_offline: true
 ```
 
-Ersetze die Beispiel-IDs durch die von **TV Notify** angelegten Entitäten. Wähle pro Bildschirm nur einen Versandweg, damit die Meldung einmal erscheint. Für einfachen Text funktioniert auch `notify.send_message`.
+Choose one delivery method per screen to avoid duplicates. You can also use `notify.send_message` for plain text.
 
-- **Standby** erkennt TV Notify über den verknüpften Media Player. Bei LG dient der ausgewählte Fernseher direkt als Statusquelle. Mit `skip_offline: true` überspringt TV Notify ausgeschaltete, unbekannte oder nicht verfügbare Ziele. TV Notify sendet keinen Einschaltbefehl und speichert keine ausstehenden Nachrichten. Nachgelagerte Integrationen können eigene Warteschlangen haben.
-- **Darstellung** mit `level`, `position`, `slot`, `duration` und `tv_notify.dismiss` gilt für Samsung, Android und den LG-Grafikmodus. Die Bestätigung mit `confirm` unterstützen Samsung und Android.
-- **Rückmeldung** über `tv_notify.check` löst keine Nachricht aus. Für nativen LG-Text und Matter bedeutet `configured`, dass das Ziel in Home Assistant verfügbar ist. `forwarded` bestätigt die Übergabe an die jeweilige Integration. Ob die Meldung sichtbar war, lässt sich nur am Gerät prüfen.
+- TV Notify detects **standby** through the linked media player. On LG, the selected TV provides its own status. With `skip_offline: true`, TV Notify skips targets that are off, unknown or unavailable. It never wakes a TV or queues messages. Other integrations may have their own queues.
+- **Display options** include `level`, `position`, `slot`, `duration` and the `tv_notify.dismiss` action for Samsung, Android and LG graphics. Samsung and Android also support `confirm`.
+- Use `tv_notify.check` to check **delivery status** without sending a message. For native LG text and Matter, `configured` means the destination is available in Home Assistant. `forwarded` means Home Assistant handed off the message. Check the screen to verify delivery.
 
-## Pflege
+## Maintenance
 
-Updates über denselben Installationsweg einspielen. Zur Entfernung zuerst abhängige Automationen anpassen und die Einträge unter Geräte & Dienste entfernen. Dann die Integration im Marketplace oder in HACS deinstallieren. Gespeicherte Designvorlagen bleiben lokal im Browser. Keine Token in Vorlagen oder Fehlermeldungen veröffentlichen.
+Update using the same installation method. Before uninstalling, adjust dependent automations and remove the entries under **Devices & services**. Then uninstall the integration in the Marketplace or HACS. The browser stores your designer presets locally. Keep tokens out of presets and error reports.
 
-Die Integration steht unter der [MIT-Lizenz](LICENSE).
+TV Notify is available under the [MIT License](LICENSE).
