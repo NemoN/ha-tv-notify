@@ -3,13 +3,15 @@
   "config": {
     "step": {
       "user": {
-        "title": "1 von 3 · TV-App auswählen",
+        "title": "1 von 3 · Plattform wählen",
         "menu_options": {
           "android": "Android TV · TV Notify",
           "tizen": "Samsung · Tizen Notifier",
-          "legacy": "Android TV · HA Video Toast TV (bisherige App)"
+          "legacy": "Android TV · HA Video Toast TV (bisherige App)",
+          "matter": "Matter · Messages",
+          "webostv": "LG webOS TV"
         },
-        "description": "Richte für jeden Fernseher einen eigenen Empfänger ein. Du kannst die App später auf dem TV installieren."
+        "description": "Richte für jeden Bildschirm ein Ziel ein. Für LG webOS und Matter wählst du ein vorhandenes Gerät in Home Assistant."
       },
       "android": {
         "title": "2 von 3 · Android TV verbinden",
@@ -74,6 +76,127 @@
           "save": "Speichern",
           "edit": "Angaben ändern"
         }
+      },
+      "matter": {
+        "title": "2 von 3 · Matter · Messages",
+        "description": "Wähle die Messages-Entität eines Matter-Displays. Titel und Text dürfen zusammen höchstens 256 UTF-8-Bytes belegen. Das Gerät bestimmt die Darstellung.",
+        "data": {
+          "name": "Anzeigename",
+          "receiver": "Zielkennung, z. B. wohnzimmer",
+          "destination": "Benachrichtigungsentität",
+          "player": "Media Player für die Erkennung von Standby"
+        }
+      },
+      "review_matter": {
+        "title": "3 von 3 · Matter · Messages",
+        "description": "Der Bildschirm erhält Titel und Text als eine Nachricht.\n\n**Ziel**  `{destination}`\n\n**Zielkennung**  `{receiver}`\n\n**Media Player**  `{player}`",
+        "menu_options": {
+          "save": "Speichern",
+          "edit": "Angaben ändern"
+        }
+      },
+      "webostv": {
+        "title": "2 von 3 · LG webOS TV",
+        "description": "Wähle den Media Player aus „LG webOS TV“. Für Grafik zuerst die TV-App installieren und die Testkarte prüfen.",
+        "data": {
+          "name": "Anzeigename",
+          "receiver": "Zielkennung, z. B. wohnzimmer",
+          "destination": "LG-Fernseher",
+          "lg_graphics": "Grafikmodus aktivieren (experimentell)",
+          "lg_snapshots": "Kamera-Standbilder für diesen TV erlauben",
+          "lg_auto_extend": "LG Developer Mode automatisch verlängern",
+          "lg_online": "Restlaufzeit online bei LG abfragen"
+        },
+        "data_description": {
+          "lg_graphics": "Bei abgelehntem Start wechselt Text zur nativen LG-Anzeige. Grafik kann je nach App unsichtbar bleiben.",
+          "lg_snapshots": "Nur im Grafikmodus. Alle Zuschauer können das angeforderte Vorschaubild sehen.",
+          "lg_auto_extend": "Nur im Grafikmodus. Mit Online-Abfrage unter 168 Stunden, sonst wöchentlich. Auf der LG-Startseite kann sich die App öffnen.",
+          "lg_online": "Nur im Grafikmodus. Vier Sensoren und eine Warnung unter 72 Stunden. Im nächsten Schritt brauchst du das Sitzungstoken dieses Fernsehers."
+        }
+      },
+      "review_webostv": {
+        "title": "3 von 3 · LG webOS TV",
+        "description": "webOS zeigt Text an und bestimmt die Anzeigedauer. Der gewählte Fernseher dient auch der Standby-Erkennung.\n\n**Ziel**  `{destination}`\n\n**Zielkennung**  `{receiver}`",
+        "menu_options": {
+          "save": "Speichern",
+          "edit": "Angaben ändern"
+        }
+      },
+      "review_lg_snapshot": {
+        "title": "3 von 3 · LG-Grafikmodus prüfen",
+        "description": "Eine Karte ersetzt die vorige. Prüfe, ob die Testkarte über laufendem Video sichtbar war.\n\n**Standbilder freigegeben.** Ein Kamerabild erscheint nur bei einer ausdrücklich angeforderten Standbildmeldung.\n\n**Automatische Verlängerung aus.** Prüfe die Restlaufzeit in der LG-App „Developer Mode“.\n\n**Ziel**  `{destination}`\n\n**Zielkennung**  `{receiver}`",
+        "menu_options": {
+          "save": "Grafikmodus speichern",
+          "edit": "Angaben ändern"
+        }
+      },
+      "review_lg_graphics": {
+        "title": "3 von 3 · LG-Grafikmodus prüfen",
+        "description": "Eine Karte ersetzt die vorige. Prüfe, ob die Testkarte über laufendem Video sichtbar war.\n\n**Standbilder gesperrt.** Nur Text und Symbole werden angezeigt.\n\n**Automatische Verlängerung aus.** Prüfe die Restlaufzeit in der LG-App „Developer Mode“.\n\n**Ziel**  `{destination}`\n\n**Zielkennung**  `{receiver}`",
+        "menu_options": {
+          "save": "Grafikmodus speichern",
+          "edit": "Angaben ändern"
+        }
+      },
+      "review_lg_snapshot_auto": {
+        "title": "3 von 3 · LG-Grafikmodus prüfen",
+        "description": "Eine Karte ersetzt die vorige. Prüfe, ob die Testkarte über laufendem Video sichtbar war.\n\n**Standbilder freigegeben.** Ein Kamerabild erscheint nur bei einer ausdrücklich angeforderten Standbildmeldung.\n\n**Automatische Verlängerung aktiv.** Beim nächsten erkannten LG-Startbildschirm und dann wöchentlich kann sich Developer Mode öffnen. Kontrolliere „Remain Session“ am TV.\n\n**Ziel**  `{destination}`\n\n**Zielkennung**  `{receiver}`",
+        "menu_options": {
+          "save": "Grafikmodus speichern",
+          "edit": "Angaben ändern"
+        }
+      },
+      "review_lg_graphics_auto": {
+        "title": "3 von 3 · LG-Grafikmodus prüfen",
+        "description": "Eine Karte ersetzt die vorige. Prüfe, ob die Testkarte über laufendem Video sichtbar war.\n\n**Standbilder gesperrt.** Nur Text und Symbole werden angezeigt.\n\n**Automatische Verlängerung aktiv.** Beim nächsten erkannten LG-Startbildschirm und dann wöchentlich kann sich Developer Mode öffnen. Kontrolliere „Remain Session“ am TV.\n\n**Ziel**  `{destination}`\n\n**Zielkennung**  `{receiver}`",
+        "menu_options": {
+          "save": "Grafikmodus speichern",
+          "edit": "Angaben ändern"
+        }
+      },
+      "lg_session": {
+        "title": "LG Developer Mode · Laufzeit prüfen",
+        "description": "Verwende nur das eigene Developer-Mode-Sitzungstoken für `{destination}`. Kein LG-Passwort und keine Kopplungs-Passphrase.\n\nHome Assistant sendet das Token zur Prüfung per HTTPS an LG und nach dem Speichern alle sechs Stunden sowie nach einer Verlängerungsanfrage. Das Token wird mit dem Eintrag gespeichert und kann in Backups enthalten sein. Ohne Token kannst du zur Auswahl zurückkehren und die Online-Abfrage ausschalten.",
+        "data": {
+          "lg_token": "LG-Sitzungstoken",
+          "lg_consent": "Abfrage bei LG für diesen Fernseher erlauben",
+          "lg_back": "Ohne Abfrage zurück zur Auswahl"
+        },
+        "data_description": {
+          "lg_token": "Beim Bearbeiten desselben Fernsehers leer lassen, um das gespeicherte Token zu behalten."
+        }
+      },
+      "review_lg_snapshot_online": {
+        "title": "3 von 3 · LG-Grafikmodus prüfen",
+        "description": "Eine Karte ersetzt die vorige. Prüfe, ob die Testkarte über laufendem Video sichtbar war.\n\n**Standbilder freigegeben.** Ein Kamerabild erscheint nur bei einer ausdrücklich angeforderten Standbildmeldung.\n\n**LG meldet {duration}.** Vergleiche die Laufzeit mit „Remain Session“ am TV. Vier Sensoren werden eingerichtet. Unter 72 Stunden warnt Home Assistant.\n\n**Automatische Verlängerung aus.**\n\n**Ziel**  `{destination}`\n\n**Zielkennung**  `{receiver}`",
+        "menu_options": {
+          "save": "Grafikmodus speichern",
+          "edit": "Angaben ändern"
+        }
+      },
+      "review_lg_snapshot_auto_online": {
+        "title": "3 von 3 · LG-Grafikmodus prüfen",
+        "description": "Eine Karte ersetzt die vorige. Prüfe, ob die Testkarte über laufendem Video sichtbar war.\n\n**Standbilder freigegeben.** Ein Kamerabild erscheint nur bei einer ausdrücklich angeforderten Standbildmeldung.\n\n**LG meldet {duration}.** Vergleiche die Laufzeit mit „Remain Session“ am TV. Vier Sensoren werden eingerichtet. Unter 72 Stunden warnt Home Assistant.\n\n**Automatische Verlängerung aktiv.** Unter 168 Stunden kann sich Developer Mode auf der LG-Startseite öffnen. TV Notify prüft anschließend, ob sich das Ablaufdatum verschoben hat.\n\n**Ziel**  `{destination}`\n\n**Zielkennung**  `{receiver}`",
+        "menu_options": {
+          "save": "Grafikmodus speichern",
+          "edit": "Angaben ändern"
+        }
+      },
+      "review_lg_graphics_online": {
+        "title": "3 von 3 · LG-Grafikmodus prüfen",
+        "description": "Eine Karte ersetzt die vorige. Prüfe, ob die Testkarte über laufendem Video sichtbar war.\n\n**Standbilder gesperrt.** Nur Text und Symbole werden angezeigt.\n\n**LG meldet {duration}.** Vergleiche die Laufzeit mit „Remain Session“ am TV. Vier Sensoren werden eingerichtet. Unter 72 Stunden warnt Home Assistant.\n\n**Automatische Verlängerung aus.**\n\n**Ziel**  `{destination}`\n\n**Zielkennung**  `{receiver}`",
+        "menu_options": {
+          "save": "Grafikmodus speichern",
+          "edit": "Angaben ändern"
+        }
+      },
+      "review_lg_graphics_auto_online": {
+        "title": "3 von 3 · LG-Grafikmodus prüfen",
+        "description": "Eine Karte ersetzt die vorige. Prüfe, ob die Testkarte über laufendem Video sichtbar war.\n\n**Standbilder gesperrt.** Nur Text und Symbole werden angezeigt.\n\n**LG meldet {duration}.** Vergleiche die Laufzeit mit „Remain Session“ am TV. Vier Sensoren werden eingerichtet. Unter 72 Stunden warnt Home Assistant.\n\n**Automatische Verlängerung aktiv.** Unter 168 Stunden kann sich Developer Mode auf der LG-Startseite öffnen. TV Notify prüft anschließend, ob sich das Ablaufdatum verschoben hat.\n\n**Ziel**  `{destination}`\n\n**Zielkennung**  `{receiver}`",
+        "menu_options": {
+          "save": "Grafikmodus speichern",
+          "edit": "Angaben ändern"
+        }
       }
     },
     "error": {
@@ -83,17 +206,31 @@
       "identifier": "1–48 Zeichen, Kleinbuchstaben, Zahlen, Bindestrich und Unterstrich. Mit Buchstabe oder Zahl beginnen.",
       "needs_player": "Für das Startskript den Fernseher auswählen.",
       "host": "Eine private IPv4-Adresse eingeben.",
-      "required": "Bitte einen Namen eingeben."
+      "required": "Bitte einen Namen eingeben.",
+      "invalid_target": "Bitte ein passendes Ziel wählen.",
+      "needs_graphics": "Für Standbilder den Grafikmodus aktivieren oder die Bildfreigabe ausschalten.",
+      "extend_needs_graphics": "Für die Verlängerung den Grafikmodus aktivieren oder die Automatik ausschalten.",
+      "online_needs_graphics": "Für die Restlaufzeit den Grafikmodus aktivieren oder die Online-Abfrage ausschalten.",
+      "lg_token_format": "Bitte das Sitzungstoken dieses LG-Fernsehers eingeben.",
+      "lg_token_used": "Dieses Token gehört bereits zu einem anderen Fernseher.",
+      "lg_consent": "Die Online-Abfrage bestätigen oder zurück zur Auswahl gehen.",
+      "denied": "LG bestätigt die Sitzung nicht. Prüfe Developer Mode und das Sitzungstoken dieses Fernsehers.",
+      "unreachable": "Der LG-Dienst ist nicht erreichbar. Erneut versuchen oder zur Auswahl zurückgehen.",
+      "invalid_response": "LG hat keine gültige Restlaufzeit gemeldet. Bitte „Remain Session“ am TV prüfen."
     },
     "abort": {
-      "already_configured": "Diese Zielkennung oder TV-Adresse wird schon verwendet.",
-      "reconfigure_successful": "Fernseher aktualisiert."
+      "already_configured": "Diese Kennung, TV-Adresse oder Zielentität ist bereits eingerichtet.",
+      "reconfigure_successful": "Fernseher aktualisiert.",
+      "no_matter": "Keine passende Matter-Benachrichtigung gefunden. Ab Home Assistant 2027.1 benötigt der Bildschirm den Messages-Cluster mit PresentMessagesRequest und eine aktivierte notify-Entität.",
+      "no_webostv": "Kein LG-Fernseher gefunden. Richte zuerst die Integration LG webOS TV ein und aktiviere den Media Player.",
+      "target_changed": "Das Ziel hat sich geändert. Bitte erneut auswählen.",
+      "unsupported_receiver": "Dieses Ziel wird nicht mehr unterstützt. Prüfe deine Automationen und entferne nur den betroffenen Eintrag in TV Notify. Richte bei Bedarf ein neues Ziel ein."
     }
   },
   "services": {
     "send": {
       "name": "Einblendung senden",
-      "description": "Zeigt Text, ein Standbild oder einen MJPEG-Stream an.",
+      "description": "Sendet Text an alle unterstützten Plattformen. Bilder und Bedienelemente hängen vom Ziel ab.",
       "fields": {
         "title": {
           "name": "Titel"
@@ -103,37 +240,45 @@
           "description": "Nur für Textmeldungen."
         },
         "camera": {
-          "name": "Kamera"
+          "name": "Kamera",
+          "description": "Samsung und Android TV unterstützen Stand- und Livebilder. LG zeigt ein einzelnes Standbild, wenn es für den Fernseher freigegeben ist."
         },
         "kind": {
           "name": "Inhalt"
         },
         "position": {
-          "name": "Position"
+          "name": "Position",
+          "description": "Für Samsung, Android TV und den LG-Grafikmodus."
         },
         "slot": {
           "name": "Kennung",
-          "description": "Dieselbe Kennung ersetzt eine laufende Meldung."
+          "description": "Für Samsung und Android TV. Im LG-Grafikmodus kann nur die zuletzt gesendete Karte mit ihrer Kennung geschlossen werden."
         },
         "confirm": {
           "name": "Bis zur Bestätigung anzeigen",
-          "description": "Nur bei Text. OK oder Zurück schließt die Meldung."
+          "description": "Nur bei Text. OK oder Zurück schließt die Meldung. Nur Samsung und Android TV."
         },
         "duration": {
-          "name": "Dauer"
+          "name": "Dauer",
+          "description": "Für Samsung, Android TV und den LG-Grafikmodus."
         },
         "level": {
-          "name": "Akzent"
+          "name": "Akzent",
+          "description": "Für Samsung, Android TV und den LG-Grafikmodus."
         },
         "skip_offline": {
           "name": "Ausgeschaltete Ziele überspringen",
-          "description": "Überspringt ausgeschaltete oder unbekannte Mediaplayer und getrennte Android-Empfänger. Übertragungsfehler werden weiterhin gemeldet."
+          "description": "Überspringt ausgeschaltete, unbekannte oder nicht verfügbare Ziele. Übertragungsfehler werden gemeldet."
+        },
+        "lg_symbol": {
+          "name": "LG-Symbol",
+          "description": "Nur für LG-Grafikmeldungen. brand zeigt das TV-Notify-Logo, door eine Tür und washer eine Waschmaschine."
         }
       }
     },
     "dismiss": {
       "name": "Einblendung schließen",
-      "description": "Schließt die Meldung mit dieser Kennung.",
+      "description": "Schließt die passende Meldung auf Samsung, Android TV oder im LG-Grafikmodus.",
       "fields": {
         "slot": {
           "name": "Kennung"
@@ -142,7 +287,21 @@
     },
     "check": {
       "name": "Empfänger prüfen",
-      "description": "Prüft TV-Status und Verbindung ohne Einblendung oder App-Start. Die bisherige Android-App kann den Empfang nicht bestätigen."
+      "description": "Prüft ohne Einblendung das Ziel. Im LG-Grafikmodus wird die Liste installierter Apps abgefragt. Sichtbarkeit am Gerät prüfen."
+    },
+    "extend_lg": {
+      "name": "LG Developer Mode verlängern",
+      "description": "Fordert einmalig eine Verlängerung auf dem LG-Grafikziel an. Prüfe „Remain Session“ vor und nach dem Aufruf am TV.",
+      "fields": {
+        "confirm": {
+          "name": "App-Start bestätigen",
+          "description": "Die Developer-Mode-App kann die laufende Anwendung in den Hintergrund schieben."
+        }
+      }
+    },
+    "refresh_lg": {
+      "name": "LG-Restlaufzeit aktualisieren",
+      "description": "Ruft die Restlaufzeit für ein freigegebenes LG-Grafikziel bei LG ab. Mindestens eine Minute Abstand zwischen Abfragen."
     }
   },
   "exceptions": {
@@ -169,6 +328,54 @@
     },
     "off": {
       "message": "Der Fernseher ist ausgeschaltet."
+    },
+    "unsupported": {
+      "message": "Dieses Ziel unterstützt die gewählte Funktion nicht. Prüfe die verfügbaren Inhalte im Designer."
+    },
+    "too_long": {
+      "message": "Die Matter-Nachricht überschreitet 256 UTF-8-Bytes einschließlich Titel und Zeilenumbruch."
+    },
+    "missing_target": {
+      "message": "Die verknüpfte Entität oder Benachrichtigungsaktion ist nicht verfügbar."
+    },
+    "no_access": {
+      "message": "Für diese Entität fehlt die Berechtigung."
+    },
+    "unsupported_receiver": {
+      "message": "Dieses Ziel wird nicht mehr unterstützt. Prüfe deine Automationen und entferne nur den betroffenen Eintrag in TV Notify. Richte bei Bedarf ein neues Ziel ein."
+    },
+    "lg_uncertain": {
+      "message": "Keine eindeutige LG-Antwort. Zur Vermeidung doppelter Meldungen wurde kein weiterer Text gesendet."
+    },
+    "lg_unavailable": {
+      "message": "LG konnte die Grafik-App nicht öffnen oder schließen. Installation und Entwicklermodus prüfen."
+    },
+    "lg_image": {
+      "message": "Das LG-Standbild konnte nicht erstellt werden. Kamera und Bildformat prüfen."
+    },
+    "lg_graphics_required": {
+      "message": "Wähle ein LG-Ziel mit Grafikmodus und bestätige den Start von Developer Mode."
+    },
+    "lg_online_required": {
+      "message": "Aktiviere für diesen LG-Fernseher den Grafikmodus und die Online-Abfrage."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "lg_developer_mode_remaining": {
+        "name": "{receiver} · LG Developer Mode · Restlaufzeit"
+      },
+      "lg_developer_mode_expires": {
+        "name": "{receiver} · LG Developer Mode · Ablaufdatum"
+      },
+      "lg_developer_mode_last_extension": {
+        "name": "{receiver} · LG Developer Mode · Letzte erfolgreiche Verlängerung"
+      }
+    },
+    "binary_sensor": {
+      "lg_developer_mode_renewal_required": {
+        "name": "{receiver} · LG Developer Mode · Verlängerung erforderlich"
+      }
     }
   }
 }

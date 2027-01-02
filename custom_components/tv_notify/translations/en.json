@@ -3,13 +3,15 @@
   "config": {
     "step": {
       "user": {
-        "title": "1 of 3 · Choose the TV app",
+        "title": "1 of 3 · Choose a platform",
         "menu_options": {
           "android": "Android TV · TV Notify",
           "tizen": "Samsung · Tizen Notifier",
-          "legacy": "Android TV · HA Video Toast TV (existing app)"
+          "legacy": "Android TV · HA Video Toast TV (existing app)",
+          "matter": "Matter · Messages",
+          "webostv": "LG webOS TV"
         },
-        "description": "Set up one receiver per TV. You can install the TV app later."
+        "description": "Set up one destination per screen. For LG webOS and Matter, select an existing device in Home Assistant."
       },
       "android": {
         "title": "2 of 3 · Connect Android TV",
@@ -74,6 +76,127 @@
           "save": "Save",
           "edit": "Edit details"
         }
+      },
+      "matter": {
+        "title": "2 of 3 · Matter · Messages",
+        "description": "Choose the Messages entity of a Matter display. Title and body share a 256-byte UTF-8 limit. The device controls the appearance.",
+        "data": {
+          "name": "Display name",
+          "receiver": "Receiver ID, e.g. living_room",
+          "destination": "Notification entity",
+          "player": "Media player for standby detection"
+        }
+      },
+      "review_matter": {
+        "title": "3 of 3 · Matter · Messages",
+        "description": "The display receives the title and body as one message.\n\n**Destination**  `{destination}`\n\n**Receiver ID**  `{receiver}`\n\n**Media Player**  `{player}`",
+        "menu_options": {
+          "save": "Save",
+          "edit": "Edit details"
+        }
+      },
+      "webostv": {
+        "title": "2 of 3 · LG webOS TV",
+        "description": "Choose the LG webOS TV media player. For graphics, first install the TV app and check its test card.",
+        "data": {
+          "name": "Display name",
+          "receiver": "Receiver ID, e.g. living_room",
+          "destination": "LG TV",
+          "lg_graphics": "Enable graphics (experimental)",
+          "lg_snapshots": "Allow camera snapshots on this TV",
+          "lg_auto_extend": "Automatically extend LG Developer Mode",
+          "lg_online": "Check remaining time online with LG"
+        },
+        "data_description": {
+          "lg_graphics": "If launch is refused, text falls back to native LG notifications. Some apps may hide graphics.",
+          "lg_snapshots": "Graphics only. Everyone watching can see the requested thumbnail.",
+          "lg_auto_extend": "Graphics only. Below 168 hours with online checks, otherwise weekly. The app can open on the LG home screen.",
+          "lg_online": "Graphics only. Four sensors and a warning below 72 hours. The next step requires this TV’s session token."
+        }
+      },
+      "review_webostv": {
+        "title": "3 of 3 · LG webOS TV",
+        "description": "webOS displays text and controls the duration. The selected player is also used to detect standby.\n\n**Destination**  `{destination}`\n\n**Receiver ID**  `{receiver}`",
+        "menu_options": {
+          "save": "Save",
+          "edit": "Edit details"
+        }
+      },
+      "review_lg_snapshot": {
+        "title": "3 of 3 · Review LG graphics",
+        "description": "Each card replaces the previous one. Check that the test card was visible over video.\n\n**Snapshots enabled.** An image appears only when a snapshot is requested.\n\n**Automatic extension is off.** Check the remaining time in the LG Developer Mode app.\n\n**Destination**  `{destination}`\n\n**Receiver ID**  `{receiver}`",
+        "menu_options": {
+          "save": "Save graphics mode",
+          "edit": "Edit details"
+        }
+      },
+      "review_lg_graphics": {
+        "title": "3 of 3 · Review LG graphics",
+        "description": "Each card replaces the previous one. Check that the test card was visible over video.\n\n**Snapshots disabled.** Only text and symbols are shown.\n\n**Automatic extension is off.** Check the remaining time in the LG Developer Mode app.\n\n**Destination**  `{destination}`\n\n**Receiver ID**  `{receiver}`",
+        "menu_options": {
+          "save": "Save graphics mode",
+          "edit": "Edit details"
+        }
+      },
+      "review_lg_snapshot_auto": {
+        "title": "3 of 3 · Review LG graphics",
+        "description": "Each card replaces the previous one. Check that the test card was visible over video.\n\n**Snapshots enabled.** An image appears only when a snapshot is requested.\n\n**Automatic extension is on.** Developer Mode may open at the next detected LG home screen, then weekly. Check Remain Session on the TV.\n\n**Destination**  `{destination}`\n\n**Receiver ID**  `{receiver}`",
+        "menu_options": {
+          "save": "Save graphics mode",
+          "edit": "Edit details"
+        }
+      },
+      "review_lg_graphics_auto": {
+        "title": "3 of 3 · Review LG graphics",
+        "description": "Each card replaces the previous one. Check that the test card was visible over video.\n\n**Snapshots disabled.** Only text and symbols are shown.\n\n**Automatic extension is on.** Developer Mode may open at the next detected LG home screen, then weekly. Check Remain Session on the TV.\n\n**Destination**  `{destination}`\n\n**Receiver ID**  `{receiver}`",
+        "menu_options": {
+          "save": "Save graphics mode",
+          "edit": "Edit details"
+        }
+      },
+      "lg_session": {
+        "title": "LG Developer Mode · Check remaining time",
+        "description": "Only use your own Developer Mode session token for `{destination}`. Never enter an LG password or pairing passphrase.\n\nHome Assistant sends the token to LG via HTTPS for this check and, once saved, every six hours and after extension requests. The entry and its backups can contain the token. If you have no token, return and disable online checks.",
+        "data": {
+          "lg_token": "LG session token",
+          "lg_consent": "Allow LG checks for this TV",
+          "lg_back": "Go back without checking"
+        },
+        "data_description": {
+          "lg_token": "Leave blank when editing the same TV to keep the saved token."
+        }
+      },
+      "review_lg_snapshot_online": {
+        "title": "3 of 3 · Review LG graphics",
+        "description": "Each card replaces the previous one. Check that the test card was visible over video.\n\n**Snapshots enabled.** An image appears only when a snapshot is requested.\n\n**LG reports {duration}.** Compare it to Remain Session on the TV. Four sensors will be created. Home Assistant warns below 72 hours.\n\n**Automatic extension is off.**\n\n**Destination**  `{destination}`\n\n**Receiver ID**  `{receiver}`",
+        "menu_options": {
+          "save": "Save graphics mode",
+          "edit": "Edit details"
+        }
+      },
+      "review_lg_snapshot_auto_online": {
+        "title": "3 of 3 · Review LG graphics",
+        "description": "Each card replaces the previous one. Check that the test card was visible over video.\n\n**Snapshots enabled.** An image appears only when a snapshot is requested.\n\n**LG reports {duration}.** Compare it to Remain Session on the TV. Four sensors will be created. Home Assistant warns below 72 hours.\n\n**Automatic extension is on.** Below 168 hours, Developer Mode may open on the LG home screen. TV Notify then checks whether the expiry time increased.\n\n**Destination**  `{destination}`\n\n**Receiver ID**  `{receiver}`",
+        "menu_options": {
+          "save": "Save graphics mode",
+          "edit": "Edit details"
+        }
+      },
+      "review_lg_graphics_online": {
+        "title": "3 of 3 · Review LG graphics",
+        "description": "Each card replaces the previous one. Check that the test card was visible over video.\n\n**Snapshots disabled.** Only text and symbols are shown.\n\n**LG reports {duration}.** Compare it to Remain Session on the TV. Four sensors will be created. Home Assistant warns below 72 hours.\n\n**Automatic extension is off.**\n\n**Destination**  `{destination}`\n\n**Receiver ID**  `{receiver}`",
+        "menu_options": {
+          "save": "Save graphics mode",
+          "edit": "Edit details"
+        }
+      },
+      "review_lg_graphics_auto_online": {
+        "title": "3 of 3 · Review LG graphics",
+        "description": "Each card replaces the previous one. Check that the test card was visible over video.\n\n**Snapshots disabled.** Only text and symbols are shown.\n\n**LG reports {duration}.** Compare it to Remain Session on the TV. Four sensors will be created. Home Assistant warns below 72 hours.\n\n**Automatic extension is on.** Below 168 hours, Developer Mode may open on the LG home screen. TV Notify then checks whether the expiry time increased.\n\n**Destination**  `{destination}`\n\n**Receiver ID**  `{receiver}`",
+        "menu_options": {
+          "save": "Save graphics mode",
+          "edit": "Edit details"
+        }
       }
     },
     "error": {
@@ -83,54 +206,79 @@
       "identifier": "Use 1–48 lowercase letters, digits, hyphens or underscores. Start with a letter or digit.",
       "needs_player": "Select the TV to allow launching.",
       "host": "Enter a private IPv4 address.",
-      "required": "Enter a name."
+      "required": "Enter a name.",
+      "invalid_target": "Choose a compatible destination.",
+      "needs_graphics": "Enable graphics for snapshots or turn off snapshot sharing.",
+      "extend_needs_graphics": "Enable graphics or turn off automatic extension.",
+      "online_needs_graphics": "Enable graphics or turn off online checks.",
+      "lg_token_format": "Enter this LG TV’s session token.",
+      "lg_token_used": "This token is already assigned to another TV.",
+      "lg_consent": "Allow online checks or go back.",
+      "denied": "LG did not confirm the session. Check Developer Mode and this TV’s session token.",
+      "unreachable": "Cannot reach LG. Retry or go back.",
+      "invalid_response": "LG did not return a valid duration. Check Remain Session on the TV."
     },
     "abort": {
-      "already_configured": "This receiver or address is already in use.",
-      "reconfigure_successful": "Updated TV."
+      "already_configured": "This ID, address or destination is already configured.",
+      "reconfigure_successful": "Updated TV.",
+      "no_matter": "No Matter notification entity found. Home Assistant 2027.1 or later and a display with the Messages cluster, PresentMessagesRequest and an enabled notify entity are required.",
+      "no_webostv": "No LG player found. Set up LG webOS TV and enable its media player first.",
+      "target_changed": "The destination has changed. Please select it again.",
+      "unsupported_receiver": "This destination is no longer supported. Review your automations and remove only the affected TV Notify entry. Add a new destination if needed."
     }
   },
   "services": {
     "send": {
       "name": "Send overlay",
-      "description": "Show text, a snapshot or MJPEG stream.",
+      "description": "Send text to all supported platforms. Picture and display options depend on the target.",
       "fields": {
         "title": {
           "name": "Title"
         },
         "message": {
-          "name": "Message"
+          "name": "Message",
+          "description": "For text messages only."
         },
         "camera": {
-          "name": "Camera"
+          "name": "Camera",
+          "description": "Samsung and Android TV support snapshots and live streams. LG graphics can show a single snapshot if enabled for this TV."
         },
         "kind": {
           "name": "Content"
         },
         "position": {
-          "name": "Position"
+          "name": "Position",
+          "description": "Samsung, Android TV and LG graphics mode."
         },
         "slot": {
-          "name": "Slot"
+          "name": "Slot",
+          "description": "Samsung and Android TV support multiple slots. LG can only close the last graphic card using its slot."
         },
         "confirm": {
-          "name": "Wait for OK or Back (text only)"
+          "name": "Wait for OK or Back (text only)",
+          "description": "Samsung and Android TV only."
         },
         "duration": {
-          "name": "Duration"
+          "name": "Duration",
+          "description": "Samsung, Android TV and LG graphics mode."
         },
         "level": {
-          "name": "Accent"
+          "name": "Accent",
+          "description": "Samsung, Android TV and LG graphics mode."
         },
         "skip_offline": {
           "name": "Skip offline TVs",
-          "description": "Skip players that are off or unknown and disconnected Android receivers. Transport errors are still reported."
+          "description": "Skip off, unknown or unavailable targets. Delivery errors are still reported."
+        },
+        "lg_symbol": {
+          "name": "LG icon",
+          "description": "LG graphic messages only. Use brand for the TV Notify logo, door for a door or washer for a washing machine."
         }
       }
     },
     "dismiss": {
       "name": "Dismiss overlay",
-      "description": "Close the overlay in a specific slot.",
+      "description": "Close a matching message on Samsung, Android TV or LG graphics.",
       "fields": {
         "slot": {
           "name": "Slot"
@@ -139,7 +287,21 @@
     },
     "check": {
       "name": "Check receiver",
-      "description": "Check power and connectivity without starting an app or displaying a message. The legacy receiver cannot confirm connectivity."
+      "description": "Check availability without an overlay. In LG graphics mode, check the installed apps. Visibility must be verified on screen."
+    },
+    "extend_lg": {
+      "name": "Extend LG Developer Mode",
+      "description": "Request an extension once on an LG graphics receiver. Check Remain Session on the TV before and after the call.",
+      "fields": {
+        "confirm": {
+          "name": "Confirm app launch",
+          "description": "The Developer Mode app can take over the screen from the current application."
+        }
+      }
+    },
+    "refresh_lg": {
+      "name": "Refresh LG remaining time",
+      "description": "Checks LG for a graphics receiver with online checks enabled. Allow at least one minute between checks."
     }
   },
   "exceptions": {
@@ -166,6 +328,54 @@
     },
     "off": {
       "message": "The TV is off."
+    },
+    "unsupported": {
+      "message": "This destination does not support the requested operation. Check the available options in the designer."
+    },
+    "too_long": {
+      "message": "This Matter message exceeds 256 UTF-8 bytes including the title and line break."
+    },
+    "missing_target": {
+      "message": "The linked entity or notification action is unavailable."
+    },
+    "no_access": {
+      "message": "You do not have the required permission for this entity."
+    },
+    "unsupported_receiver": {
+      "message": "This destination is no longer supported. Review your automations and remove only the affected TV Notify entry. Add a new destination if needed."
+    },
+    "lg_uncertain": {
+      "message": "LG did not confirm delivery. No duplicate text was sent."
+    },
+    "lg_unavailable": {
+      "message": "LG could not launch or close the graphics app. Check installation and Developer Mode."
+    },
+    "lg_image": {
+      "message": "Could not prepare an LG snapshot. Check the camera and image format."
+    },
+    "lg_graphics_required": {
+      "message": "Select an LG graphics receiver and confirm launching Developer Mode."
+    },
+    "lg_online_required": {
+      "message": "Enable graphics and online checks for this LG TV."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "lg_developer_mode_remaining": {
+        "name": "{receiver} · LG Developer Mode · Remaining time"
+      },
+      "lg_developer_mode_expires": {
+        "name": "{receiver} · LG Developer Mode · Expiration"
+      },
+      "lg_developer_mode_last_extension": {
+        "name": "{receiver} · LG Developer Mode · Last confirmed extension"
+      }
+    },
+    "binary_sensor": {
+      "lg_developer_mode_renewal_required": {
+        "name": "{receiver} · LG Developer Mode · Extension required"
+      }
     }
   }
 }

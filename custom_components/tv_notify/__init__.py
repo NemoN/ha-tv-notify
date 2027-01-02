@@ -7,13 +7,18 @@ from homeassistant.components import frontend, panel_custom, websocket_api
 from homeassistant.components.http import StaticPathConfig
 from homeassistant.const import Platform
 from homeassistant.core import SupportsResponse, callback
+from homeassistant.exceptions import ConfigEntryError
 from homeassistant.helpers import config_validation as cv
+from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers import service
 
-from .protocol import COLORS, CORNERS, DOMAIN, IDENT, KINDS
+from .destinations import RECEIVERS, graphical
+from .lg_session import Monitor
+from .protocol import COLORS, CORNERS, DOMAIN, IDENT, KINDS, LG_SYMBOLS
 
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
-PLATFORMS = [Platform.NOTIFY]
+
+PLATFORMS = [Platform.NOTIFY, Platform.SENSOR, Platform.BINARY_SENSOR]
 MODULE = "/tv-notify-assets/designer.js"
 PANEL = "tv-notify"
 
@@ -72,6 +77,7 @@ async def async_setup(hass, config):
         vol.Optional("kind", default="text"): vol.In(KINDS),
         vol.Optional("camera"): cv.entity_id,
         vol.Optional("level", default="info"): vol.In(list(COLORS)),
+        vol.Optional("lg_symbol", default="brand"): vol.In(LG_SYMBOLS),
         vol.Optional("position", default="top-right"): vol.In(CORNERS),
         vol.Optional("duration", default=8): vol.All(
             vol.Coerce(int), vol.Range(min=1, max=120)
@@ -82,6 +88,8 @@ async def async_setup(hass, config):
     for action, schema in (
         ("send", fields),
         ("check", {}),
+        ("refresh_lg", {}),
+        ("extend_lg", {vol.Required("confirm"): vol.All(bool, vol.In([True]))}),
         ("dismiss", {vol.Required("slot"): vol.Match(IDENT.pattern + r"\Z")}),
     ):
         service.async_register_platform_entity_service(
@@ -98,6 +106,22 @@ async def async_setup(hass, config):
 
 async def async_setup_entry(hass, entry):
     entries = hass.data[DOMAIN]["entries"]
+    # An obsolete configuration is removable but must never become another receiver.
+    if entry.data.get("platform") not in RECEIVERS:
+        raise ConfigEntryError(
+            translation_domain=DOMAIN, translation_key="unsupported_receiver"
+        )
+    entry.runtime_data = None
+    if graphical(entry.data) and entry.data.get("lg_online") is True:
+        entry.runtime_data = Monitor()
+    elif entry.data["platform"] == "webostv":
+        # A deliberate opt-out removes the diagnostic entities, including renamed ones.
+        registry = er.async_get(hass)
+        for item in er.async_entries_for_config_entry(registry, entry.entry_id):
+            if item.platform == DOMAIN and item.unique_id.startswith(
+                f"{entry.entry_id}_lg_developer_mode_"
+            ):
+                registry.async_remove(item.entity_id)
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     if not entries:
         await panel_custom.async_register_panel(
@@ -106,7 +130,7 @@ async def async_setup_entry(hass, entry):
             webcomponent_name="tv-notify-designer",
             sidebar_title="TV Notify",
             sidebar_icon="mdi:television-guide",
-            module_url=MODULE + "?v=0.3.0",
+            module_url=MODULE + "?v=0.4.1",
             trust_external=True,
         )
     entries.add(entry.entry_id)
@@ -121,3 +145,11 @@ async def async_unload_entry(hass, entry):
     if not entries:
         frontend.async_remove_panel(hass, PANEL)
     return True
+
+
+async def async_remove_entry(hass, entry):
+    """Forget local renewal history when the user removes this receiver."""
+    if entry.data.get("platform") == "webostv":
+        from .lg_renewal import history
+
+        await history(hass, entry.entry_id).async_remove()

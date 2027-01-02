@@ -1,0 +1,17 @@
+# Manuelle Dashboard-Karte für das Beispielziel „kino“.
+# Vor dem Einfügen die vier Entitäts-IDs mit Home Assistant abgleichen.
+type: entities
+title: Kino · LG Developer Mode
+show_header_toggle: false
+state_color: true
+entities:
+  - entity: sensor.kino_lg_developer_mode_remaining
+    name: Restlaufzeit
+  - entity: sensor.kino_lg_developer_mode_expires
+    name: Ablaufdatum
+    format: datetime
+  - entity: sensor.kino_lg_developer_mode_last_extension
+    name: Zuletzt verlängert
+    format: datetime
+  - entity: binary_sensor.kino_lg_developer_mode_renewal_required
+    name: Verlängerung erforderlich

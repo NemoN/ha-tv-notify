@@ -12,6 +12,7 @@ COLORS = {
 }
 CORNERS = ("top-right", "top-left", "bottom-right", "bottom-left")
 KINDS = ("text", "snapshot", "live")
+LG_SYMBOLS = ("brand", "door", "washer")
 IDENT = re.compile(r"[a-z0-9][a-z0-9_-]{0,47}")
 CAMERA = re.compile(r"camera\.[a-z0-9_]+")
 
@@ -27,12 +28,14 @@ class Notice:
     duration: int = 8
     slot: str = "standard"
     confirm: bool = False
+    lg_symbol: str = "brand"
 
     def __post_init__(self):
         if (
             self.kind not in KINDS
             or self.position not in CORNERS
             or self.level not in COLORS
+            or self.lg_symbol not in LG_SYMBOLS
         ):
             raise ValueError("Ungültige Darstellung")
         if not IDENT.fullmatch(self.slot) or not 1 <= self.duration <= 120:

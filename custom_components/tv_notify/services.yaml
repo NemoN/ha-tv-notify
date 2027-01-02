@@ -35,6 +35,11 @@ send:
       selector:
         select:
           options: [info, success, warning, error]
+    lg_symbol:
+      default: brand
+      selector:
+        select:
+          options: [brand, door, washer]
     duration:
       default: 8
       selector:
@@ -67,3 +72,19 @@ check:
     entity:
       integration: tv_notify
       domain: notify
+refresh_lg:
+  target:
+    entity:
+      integration: tv_notify
+      domain: notify
+extend_lg:
+  target:
+    entity:
+      integration: tv_notify
+      domain: notify
+  fields:
+    confirm:
+      required: true
+      default: false
+      selector:
+        boolean:
